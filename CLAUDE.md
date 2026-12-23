@@ -28,12 +28,14 @@
 - 비밀값: 토큰·키·비밀번호는 `PropertiesService.getScriptProperties()`(스크립트 속성)에서만 읽는다. 이 저장소는 공개라 코드·문서·테스트에 쓰지 않는다.
 - 공개 저장소 문서: CLAUDE.md·DECISIONS.md·README에 시트·드라이브 파일 번호, Claude 대화·예약 번호, 메일 주소, 기기 이름, 실제 금액 같은 기록을 적지 않고 이름만 적는다(번호는 Drive·예약 목록에서 이름으로 찾기). git 이력의 옛 내용은 지우지 않는다.
 - 병합(2026-12-10 정희님 결정): 작업은 브랜치 → PR → **Claude가 병합**. main에 직접 push하지 않는다. PR 자동 검사(pr-check) ✅ + Playwright 폭 360·412·다크 확인이 끝나면 Claude가 병합(`gh api -X PUT repos/keizokoo/travel-budget/pulls/<번호>/merge`)한다. 병합한 갈래(원격 브랜치)는 저장소 설정 'Automatically delete head branches'로 GitHub이 지운다(Claude 작업 환경은 갈래 삭제가 막혀 있어 직접 지우지 않음 — 남은 갈래는 정희님께 목록만 보고). ❌인 PR은 병합하지 않는다.
+  - **문서(.md)만 바꾼 PR**은 자동 검사 ✅만 보고 병합한다(화면 확인·버전 올림 생략). 다른 파일이 하나라도 바뀌면 위 기준 그대로.
   - 예외 없음(2026-12-12 정희님 결정): 저장 형식 변경·데이터 삭제·Apps Script 권한·비밀값 관련 작업도 검사 ✅면 Claude가 병합한다. 요청문에 "정희님이 병합"이라고 적혀 있어도 이 규칙이 우선한다(정희님이 그 PR만 직접 하겠다고 다시 말할 때만 예외). 정희님이 새로 눌러야 하는 것(Apps Script 권한 승인 등)은 병합 뒤 "지금 하실 일"에 적는다.
   - 병합 뒤 반영 확인도 Claude가 하고 결과를 한 줄로 보고: 병합 커밋의 검사 결과(`gh api repos/keizokoo/travel-budget/commits/<sha>/check-runs`)에서 반영 확인 알림 `watch`(서버를 바꿨으면 = 텔레그램 "✅ … 서버 반영 완료")·화면 배포가 success인지. 실패·지연이면 원인부터 본다.
 - 올리기 전: `gh api "repos/keizokoo/travel-budget/pulls?head=keizokoo:<갈래>&state=all"`로 그 갈래의 PR이 이미 병합됐는지 본다 → 병합됐으면 main에서 새 갈래·새 PR(병합된 PR에 더 올린 수정은 앱에 안 들어감).
 - 제안·점검 보고·시안 = HTML 아티팩트 한 페이지(Docs·채팅 본문만으로 끝내지 않음). 스타일은 "주간 리밸런싱 화면 시안"(https://claude.ai/artifact/KNyP2Whg95Ey8SegasyCg8)과 Drive "제안서_스타일_가이드.md"(적용 예 https://claude.ai/artifact/3BUfizdzuCi6W8uU9G7Nq4). 핵심: 맨 위 결론 · 청록 강조 1색(#1d6b78) · 끝에 노란 "정해 주실 것"(질문 3개 이내).
 
 ## 전달 전 완료 체크 (모두 '예'일 때만 전달)
+- 문서(.md)만 바꾼 PR은 아래 화면 확인(Playwright)·버전 올림 항목을 생략한다(자동 검사 ✅는 필요).
 - [ ] `node .github/pr-check/check.mjs` 통과(문법·DOM·버전)
 - [ ] Playwright로 index.html을 열어 콘솔 오류 0
 - [ ] 바뀐 것의 버전을 올렸고, 서버를 바꿨으면 "Code.gs ○○와 짝" 표기
