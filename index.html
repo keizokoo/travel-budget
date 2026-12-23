@@ -1112,8 +1112,9 @@
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2026-12-23-b';
+  const APP_BUILD = '2026-12-23-c';
   const CHANGELOG = [
+    { date: '2026-12-23', note: '출발 전에도 설정 > "지금 가져오기"로 카드 문자 서버 연결을 확인할 수 있게 함.' },
     { date: '2026-12-23', note: '해외 카드 문자 자동 등록(머니트레일 서버 2026-12-23c와 짝) — 여행 기간의 해외 승인 문자를 앱을 열 때 가져와 지출로 등록(되돌리기 가능). 불확실하거나 구독·중복·취소인 것은 총 지출 아래 "새 해외 결제" 카드에서 확인. 설정에 "해외 카드 문자 자동 등록" 추가.' },
     { date: '2026-12-23', note: '스리랑카 루피(LKR) 지원 — 통화 목록에 LKR 추가, 카드 승인 문자("LKR 4,500.00"·"4,500.00(LKR)")와 영수증 사진(LKR·Rs) 인식, 환율 "자동 조회"가 LKR도 가져오도록 변경. 100원 미만 환율은 소수 4자리까지 계산.' },
     { date: '2026-12-05', note: '사용 편의 1차(11/17 만든 것을 지금 화면에 다시 맞춤) — 12px보다 작던 글자를 12px로, 폰에서 여행 넘기기 ‹ ›·닫기·작은 버튼을 40~44px로, "Apps Script URL"을 "시트 연결 주소"로 바꿈(계산·데이터 변경 없음).' },
@@ -4981,6 +4982,12 @@
     if(!live.length) return null;
     return { from: live.map(t => t.startDate).sort()[0], to: live.map(t => t.endDate).sort().pop() };
   }
+  // 출발 전 연결 확인용: 아직 시작 안 한 가장 가까운 여행(이때는 "지금 가져오기"를 눌렀을 때만 서버에 물어봄)
+  function cardNextRange(){
+    const today = todayStr();
+    const t = data.trips.filter(x => x.startDate && x.endDate && x.startDate > today).sort((a,b) => a.startDate.localeCompare(b.startDate))[0];
+    return t ? { from: t.startDate, to: t.endDate } : null;
+  }
   const cardNorm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
   function cardKeyOf(it){ return [it.cur, it.amt, it.date, it.time, cardNorm(it.merch)].join('|'); }   // 취소 여부는 뺌(승인·취소 짝 찾기에도 씀)
   function cardIsSubscription(merch){
@@ -5060,7 +5067,7 @@
   // 입력·수정 중에는 화면을 다시 그리지 않는다(치던 내용이 사라짐)
   function cardUiBusy(){ return el('addExpenseModal').classList.contains('show') || el('drawer').classList.contains('show') || bulkMode || editingNoteDays.size > 0 || !!document.querySelector('#dayGroups [data-cancel]'); }
   async function cardFetch(force){
-    const conn = cardConn(), range = cardRange();
+    const conn = cardConn(), range = cardRange() || (force ? cardNextRange() : null);
     if(!conn || !range){ renderCardSms(); return conn ? '지금은 받아 볼 여행 기간이 아니에요' : '머니트레일 연결이 없어요'; }
     if(cardBusy || (!force && Date.now() - cardLastTry < 60000)) return '';
     cardBusy = true; cardLastTry = Date.now();
@@ -5076,6 +5083,7 @@
       if(!j || !j.ok || !Array.isArray(j.items)) throw new Error(j && j.error === 'unauthorized' ? '키가 맞지 않아요' : '서버 응답이 예상과 달라요');
       msg = await cardApplyWhenIdle(j.items);
       cardCfgSet({ at: Date.now(), err: '' });
+      if(!cardRange()) msg = '연결 정상 · 출발 전날부터 자동으로 받아요';
     }catch(e){
       const why = navigator.onLine === false ? '인터넷 연결 없음' : (e && e.name === 'AbortError' ? '응답이 늦어요' : (e && e.message === 'Failed to fetch' ? '서버에 닿지 않아요' : String(e && e.message || e)));
       cardCfgSet({ err: why }); msg = '가져오지 못했어요: ' + why;
@@ -5185,9 +5193,9 @@
   }
   function cardRenderStatus(){
     const n = el('cardSmsStatus'); if(!n) return;
-    const conn = cardConn(), cfg = cardJson(CARD_CFG_KEY), range = cardRange();
+    const conn = cardConn(), cfg = cardJson(CARD_CFG_KEY), range = cardRange(), next = range ? null : cardNextRange();
     const lines = [conn ? (conn.from === 'mylife' ? '연결: 마이라이프의 머니트레일 연결을 함께 써요' : '연결: 직접 입력한 주소') : '연결 없음 — 마이라이프에서 연결했거나, 아래에 직접 입력해 주세요'];
-    lines.push(range ? `받는 기간: ${range.from} ~ ${range.to}` : '여행 기간이 되면 자동으로 받아요(여행 날짜를 넣어 두세요)');
+    lines.push(range ? `받는 기간: ${range.from} ~ ${range.to}` : next ? `받는 기간: ${next.from} ~ ${next.to} (출발 전날부터 자동)` : '여행 날짜를 넣어 두면 그 기간에 자동으로 받아요');
     if(cfg.at) lines.push('마지막 확인: ' + new Date(cfg.at).toLocaleString('ko-KR'));
     if(cfg.err) lines.push('⚠ ' + cfg.err);
     n.innerHTML = lines.map(escapeHtml).join('<br>');
