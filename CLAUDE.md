@@ -13,7 +13,7 @@
 - sw.js는 지도(Leaflet)·글자 인식(Tesseract)·지도 타일을 기기에 저장한다(외부 주소를 바꾸면 sw.js의 `EXT_HOSTS`도 함께).
 - 빌드: 앱 `APP_BUILD` + `CHANGELOG`(설정 화면에 표시), 서버 `CODE_VERSION`.
 
-- 해외 카드 문자 자동 등록(2026-12-23, 앱 2026-12-23-b / 머니트레일 서버 2026-12-23b): 머니트레일 `?action=cardTravel&key&from&to`(시트를 읽기만 함, 요약 키)를 앱이 열릴 때 호출. 연결 주소·키는 코드에 넣지 않고 같은 출처의 마이라이프 `ag_cfg_v1`을 읽거나 이 기기 `travel_budget_cardsms_v1`(백업 제외)에 직접 입력. 구독 판정은 내장 목록 + 마이라이프 `subscriptions_v1`(마이라이프의 저장 키·칸 이름이 바뀌면 여기도 고칠 것). 처리 기록·확인 대기는 `data.cardSms`(done: 문자 id→auto/added/dismiss/undone/dup/cancelled), 지출에는 `smsId`. 자동 등록 조건을 늘리거나 줄일 땐 `cardPrepare`의 이유 목록만 고친다. 문자 해석은 서버(공통 파서)가 하므로 앱에 파서 사본을 만들지 않는다.
+- 해외 카드 문자 자동 등록(2026-12-23, 앱 2026-12-23-b / 머니트레일 서버 2026-12-23c): 머니트레일 `?action=cardTravel&key&from&to`(시트를 읽기만 함, 요약 키)를 앱이 열릴 때 호출. 연결 주소·키는 코드에 넣지 않고 같은 출처의 마이라이프 `ag_cfg_v1`을 읽거나 이 기기 `travel_budget_cardsms_v1`(백업 제외)에 직접 입력. 구독 판정은 내장 목록 + 마이라이프 `subscriptions_v1`(마이라이프의 저장 키·칸 이름이 바뀌면 여기도 고칠 것). 처리 기록·확인 대기는 `data.cardSms`(done: 문자 id→auto/added/dismiss/undone/dup/cancelled), 지출에는 `smsId`. 자동 등록 조건을 늘리거나 줄일 땐 `cardPrepare`의 이유 목록만 고친다. 문자 해석은 서버(공통 파서)가 하므로 앱에 파서 사본을 만들지 않는다.
 
 ## 배포
 - GitHub Pages(main 브랜치). 주소: https://keizokoo.github.io/travel-budget/ (2026-11-15 확인). 정희님 폰에 PWA로 설치해 앱처럼 사용 중.
