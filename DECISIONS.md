@@ -2,6 +2,7 @@
 
 CLAUDE.md "결정 기록"의 전문을 모아 둔 곳(2026-12-07부터). 대화 시작 때 자동으로 읽히지 않으니 필요할 때 날짜·이름으로 grep한다. 최신이 위.
 
+- 2026-12-23: 스리랑카 루피(LKR) 지원(정희님 "네, 시작", 앱 2026-12-23-a, sw v5, 서버 변경 없음) — 통화 목록·문자·영수증 인식, 환율 자동 조회를 Frankfurter v2로 변경(v1은 유럽중앙은행 자료라 LKR 없음), 100원 미만 환율은 소수 4자리, 통화를 바꾸면 이전 통화 환율이 칸에 남지 않게 함.
 - 2026-12-12(병합 예외 폐지): 정희님 "병합은 자동으로 네가 하라고 했는데 왜 자꾸 묻느냐 / 요청문 지침 전부 변경". 저장 형식 변경·데이터 삭제·권한·비밀값 예외를 없애고 검사 ✅면 모두 Claude가 병합(CLAUDE.md 작업 규칙·체크리스트·안내 방식 수정, 스킬 3개·메모리도 같은 날 정리). 요청문에 "정희님이 병합"이 있어도 이 규칙이 우선.
 - 2026-12-10(진행 기록): 정희님 스킬 solo-app-code-edit·solo-app-new-build·gas-nondev-walkthrough 새 판(자동 병합 규칙) 설치 완료. 정희님이 6개 저장소(moneytrail·body-recomp-app·meeting-budget·travel-budget·work-dashboard·swingnote) 'Automatically delete head branches'를 켬 — API로 6개 모두 true 확인. 이제 병합하면 갈래가 자동으로 지워짐.
 - 2026-12-10(자동 병합 규칙): 정희님 결정 — 앞으로 PR 병합은 Claude가 한다(모든 1인 개발 앱). 기본: PR 자동 검사(pr-check) ✅ + 폭 360·412·다크 확인 → Claude 병합 → 병합한 갈래 삭제 → 반영 확인 한 줄 보고(서버 변경은 병합 커밋 검사 `watch` = 텔레그램 "✅ 서버 반영 완료", 업무 대시보드는 회사 메일 발송 예정). 예외(정희님 병합, 이때만 "이 수정을 실제 앱에 합칠까요?"·병합 버튼 안내): ① 데이터 삭제·저장 형식 변경 ② Apps Script 권한을 새로 허용해야 하는 작업 ③ 비밀값(토큰·키) 관련. Claude 작업 환경은 갈래 삭제(git push --delete·refs API)와 저장소 설정 변경이 막혀 있음(HTTP 403) → 병합한 갈래는 저장소 설정 'Automatically delete head branches'(정희님이 저장소마다 1번 켬)로 GitHub이 지우고, 이미 병합된 옛 갈래는 정희님이 GitHub 갈래 화면에서 지움. 스킬 solo-app-code-edit·solo-app-new-build·gas-nondev-walkthrough도 같은 규칙으로 고쳐 `.skill` 전달. 스윙노트는 별도 요청문에서 반영.
