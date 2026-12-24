@@ -2,9 +2,8 @@
 /**
  * PR 자동 검사 (제안서 5번, 2026-11-15 도입)
  * - 스크립트 문법, 화면에 없는 id 참조(새로 생긴 것만), 버전 올렸는지, 토큰처럼 보이는 문자열이 새로 생겼는지 확인.
- * - 첫 2주는 "경고만"(정희님 지시) — 이 스크립트는 문제를 찾아도 항상 종료코드 0으로 끝나고, 결과는 PR의
- *   Job Summary(Checks 탭)에 보기 쉽게 남긴다. 병합을 막지 않는다.
- * - 2주 뒤 정말 막고 싶은 항목이 생기면, 그 항목만 `process.exitCode = 1`로 바꾸면 된다(아래 FAIL_ON 참고).
+ * - 문법 오류만 종료코드 1(❌)로 끝난다. 그 밖은 경고만 하고 통과. 결과는 PR의 Job Summary(Checks 탭)에 남긴다.
+ * - ❌인 PR은 병합하지 않는다(CLAUDE.md 병합 규칙).
  */
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -20,6 +19,8 @@ const warnings = []; // {level: 'ok'|'warn'|'info', text}
 const ok = (t) => warnings.push({ level: 'ok', text: t });
 const warn = (t) => warnings.push({ level: 'warn', text: t });
 const info = (t) => warnings.push({ level: 'info', text: t });
+let syntaxError = false; // 문법 오류만 검사를 실패(❌)시킨다
+const fail = (t) => { syntaxError = true; warnings.push({ level: 'fail', text: t }); };
 
 function readAt(ref, path) {
   try { return execSync(`git show ${ref}:${path}`, { maxBuffer: 1024 * 1024 * 50 }).toString('utf8'); }
@@ -61,7 +62,7 @@ for (const htmlPath of CONFIG.htmlFiles || []) {
     execSync(`node --check ${tmp}`, { stdio: 'pipe' });
     ok(`\`${htmlPath}\` 스크립트 문법 검사 통과`);
   } catch (e) {
-    warn(`\`${htmlPath}\` 스크립트 문법 오류:\n\`\`\`\n${String(e.stderr || e.message).slice(0, 1500)}\n\`\`\``);
+    fail(`\`${htmlPath}\` 스크립트 문법 오류:\n\`\`\`\n${String(e.stderr || e.message).slice(0, 1500)}\n\`\`\``);
   }
 }
 
@@ -75,7 +76,7 @@ for (const jsPath of CONFIG.jsFiles || []) {
     execSync(`node --check ${tmp}`, { stdio: 'pipe' });
     ok(`\`${jsPath}\` 문법 검사 통과`);
   } catch (e) {
-    warn(`\`${jsPath}\` 문법 오류:\n\`\`\`\n${String(e.stderr || e.message).slice(0, 1500)}\n\`\`\``);
+    fail(`\`${jsPath}\` 문법 오류:\n\`\`\`\n${String(e.stderr || e.message).slice(0, 1500)}\n\`\`\``);
   }
 }
 
@@ -131,10 +132,10 @@ if (!warnings.some(w => w.level === 'warn' && /키·토큰/.test(w.text))) info(
 
 // ---- 결과 출력 ----
 const lines = [];
-lines.push(`## 🧪 PR 자동 검사 (경고 전용 — 2주 시범, 병합을 막지 않습니다)`);
+lines.push(`## 🧪 PR 자동 검사 (문법 오류만 ❌, 그 밖은 경고)`);
 lines.push('');
 for (const w of warnings) {
-  const icon = w.level === 'ok' ? '✅' : w.level === 'warn' ? '⚠️' : 'ℹ️';
+  const icon = w.level === 'ok' ? '✅' : w.level === 'fail' ? '❌' : w.level === 'warn' ? '⚠️' : 'ℹ️';
   lines.push(`${icon} ${w.text}`);
   lines.push('');
 }
@@ -142,7 +143,8 @@ const summary = lines.join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: 'a' });
 
-// 항상 0으로 끝난다(경고 전용 시범 기간). FAIL_ON 환경변수를 'warn'으로 주면 경고가 있을 때 실패하도록 바꿀 수 있다(2주 뒤 사용).
+// 문법 오류면 실패. 그 밖의 경고는 FAIL_ON 환경변수를 'warn'으로 줄 때만 실패.
+if (syntaxError) process.exitCode = 1;
 if (process.env.FAIL_ON === 'warn' && warnings.some(w => w.level === 'warn')) {
   process.exitCode = 1;
 }
