@@ -1112,8 +1112,9 @@
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2026-12-23-c';
+  const APP_BUILD = '2026-12-24-a';
   const CHANGELOG = [
+    { date: '2026-12-24', note: '저장 기록이 없는 새 기기·브라우저에서 처음 열 때 화면 오류가 나던 것을 고침.' },
     { date: '2026-12-23', note: '출발 전에도 설정 > "지금 가져오기"로 카드 문자 서버 연결을 확인할 수 있게 함.' },
     { date: '2026-12-23', note: '해외 카드 문자 자동 등록(머니트레일 서버 2026-12-23c와 짝) — 여행 기간의 해외 승인 문자를 앱을 열 때 가져와 지출로 등록(되돌리기 가능). 불확실하거나 구독·중복·취소인 것은 총 지출 아래 "새 해외 결제" 카드에서 확인. 설정에 "해외 카드 문자 자동 등록" 추가.' },
     { date: '2026-12-23', note: '스리랑카 루피(LKR) 지원 — 통화 목록에 LKR 추가, 카드 승인 문자("LKR 4,500.00"·"4,500.00(LKR)")와 영수증 사진(LKR·Rs) 인식, 환율 "자동 조회"가 LKR도 가져오도록 변경. 100원 미만 환율은 소수 4자리까지 계산.' },
@@ -1517,7 +1518,7 @@
         }
       }
     }catch(e){ console.warn("load failed", e); }
-    const seed = seedData();
+    const seed = normalizeData(seedData()); // 첫 실행도 저장 기록과 같은 빈 칸(cardSms 등)을 채워야 화면이 오류 없이 열린다
     saveData(seed);
     return seed;
   }
