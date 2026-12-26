@@ -5,45 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>여행경비 트래커</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#C1440E">
+<meta name="theme-color" content="#F2F2F7">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
   :root{
-    --bg:#F6F7F6; --surface:#FFFFFF; --ink:#1B2430; --ink2:#5C6570; --ink3:#98A0A8;
-    --line:#E7E9EA; --line2:#DADDE0;
-    --accent:#C1440E; --on-accent:#FFF8F3;
-    --warn:#D23C3C; --on-warn:#FFFFFF;
-    --good:#1F8A6B;
-    --shadow: 0 14px 34px -20px rgba(20,24,30,.16);
+    --bg:#F2F2F7; --surface:#FFFFFF; --sub:#F7F7FA; --seg:#E3E3E8; --ink:#1C1C1E; --ink2:#636366; --ink3:#6E6E73;
+    --line:rgba(60,60,67,.12); --line2:rgba(60,60,67,.16);
+    --accent:#0071EB; --on-accent:#FFFFFF; --acbg:rgba(0,122,255,.10);
+    --warn:#D92D20; --on-warn:#FFFFFF;
+    --good:#1E7D37;
+    --shadow:0 8px 30px rgba(0,0,0,.2); color-scheme:light;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg:#12151A; --surface:#1B1F26; --ink:#F3F4F5; --ink2:#9AA1A8; --ink3:#6B7178;
-      --line:#282D34; --line2:#333940;
-      --accent:#E2734A; --on-accent:#1B0800;
-      --warn:#E2554F; --on-warn:#1B0000;
-      --good:#39B58C;
-      --shadow: 0 14px 34px -20px rgba(0,0,0,.55);
+    --bg:#000000; --surface:#1C1C1E; --sub:#2C2C2E; --seg:#2C2C2E; --ink:#F2F2F7; --ink2:#AEAEB2; --ink3:#98989F;
+    --line:rgba(120,120,128,.28); --line2:rgba(120,120,128,.36);
+    --accent:#4DA3FF; --on-accent:#00162E; --acbg:rgba(10,132,255,.2);
+    --warn:#FF6961; --on-warn:#2A0000;
+    --good:#30D158;
+    --shadow:0 8px 30px rgba(0,0,0,.6); color-scheme:dark;
     }
   }
   [data-theme="dark"]{
-    --bg:#12151A; --surface:#1B1F26; --ink:#F3F4F5; --ink2:#9AA1A8; --ink3:#6B7178;
-    --line:#282D34; --line2:#333940;
-    --accent:#E2734A; --on-accent:#1B0800;
-    --warn:#E2554F; --on-warn:#1B0000;
-    --good:#39B58C;
-    --shadow: 0 14px 34px -20px rgba(0,0,0,.55);
+    --bg:#000000; --surface:#1C1C1E; --sub:#2C2C2E; --seg:#2C2C2E; --ink:#F2F2F7; --ink2:#AEAEB2; --ink3:#98989F;
+    --line:rgba(120,120,128,.28); --line2:rgba(120,120,128,.36);
+    --accent:#4DA3FF; --on-accent:#00162E; --acbg:rgba(10,132,255,.2);
+    --warn:#FF6961; --on-warn:#2A0000;
+    --good:#30D158;
+    --shadow:0 8px 30px rgba(0,0,0,.6); color-scheme:dark;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; }
   body{
     background:var(--bg); color:var(--ink);
-    font-family:'Manrope','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;
+    
     -webkit-font-smoothing:antialiased;
     padding-bottom:60px;
   }
@@ -53,47 +51,12 @@
   .wrap{ max-width:920px; margin:0 auto; }
   @media (min-width:1200px){ .wrap{ max-width:1180px; } .hero-inner{ max-width:1180px !important; } }
 
-  .dispname{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; }
-
-  /* ---------- hero ---------- */
-  .hero{ padding:20px 28px 0; }
-  .hero-inner{
-    max-width:920px; margin:0 auto; background:var(--surface); color:var(--ink);
-    border:1px solid var(--line2); border-radius:18px; box-shadow:var(--shadow);
-    padding:24px 26px 22px;
-  }
-  .hero-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-  .triprow{ display:flex; align-items:center; gap:8px; }
-  .navbtn{ background:var(--line); border:none; color:var(--ink2); width:26px; height:26px; border-radius:7px; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
-  .navbtn:disabled{ opacity:.3; cursor:default; }
-  select.trippick{ background:transparent; border:none; color:var(--ink); font-weight:700; font-size:15px; max-width:52vw; }
-  .trip-daterange{ font-size:12px; color:var(--ink2); margin-top:3px; }
-  .iconrow{ display:flex; gap:8px; }
-  .iconbtn{
-    border:1px solid var(--line2); background:var(--bg); color:var(--ink2);
-    border-radius:9px; padding:6px 11px; font-size:12px; font-weight:700;
-    display:inline-flex; align-items:center; gap:5px;
-  }
-  #installBtn{ display:none; }
-
-  .heronum{ background:var(--bg); border:1px solid var(--line2); border-radius:14px; padding:16px 14px 14px; text-align:center; }
-  .heronum .l{ font-size:12px; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; font-weight:700; margin-bottom:6px; }
-  .heronum .v{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:26px; font-weight:700; color:var(--accent); }
-  .heronum .sub{ margin-top:8px; font-size:12px; color:var(--ink2); }
-  .heronum .sub b{ color:var(--ink); }
-
-  /* ---------- body ---------- */
-  .body{ padding:22px 28px 0; }
-
-  /* ---------- 메인 탭(지출내역 / 여행기록) ---------- */
-  .maintabs{ display:flex; gap:6px; margin-bottom:20px; }
-  .maintab{ flex:1; background:var(--surface); border:1px solid var(--line2); color:var(--ink2); font-weight:700; font-size:13px; padding:10px 12px; border-radius:11px; display:flex; align-items:center; justify-content:center; gap:6px; }
-  .maintab.active{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .dispname{  }
 
   /* ---------- 여행기록 탭 ---------- */
   .rc-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px; }
   .rc-stat{ background:var(--surface); border:1px solid var(--line2); border-radius:12px; padding:12px 8px; text-align:center; }
-  .rc-stat .v{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:17px; font-weight:700; color:var(--accent); }
+  .rc-stat .v{  font-size:17px; font-weight:700; color:var(--accent); }
   .rc-stat .l{ font-size:12px; color:var(--ink2); margin-top:3px; }
   .rc-route-frame{ position:relative; height:130px; border-radius:12px; background:var(--bg); border:1px solid var(--line2); overflow:hidden; margin-bottom:14px; }
   .rc-pin{ position:absolute; width:11px; height:11px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px var(--surface), 0 0 0 5px var(--accent); transition:transform .2s ease, opacity .2s ease; }
@@ -103,7 +66,7 @@
   .rc-pin-label{ position:absolute; font-size:10.5px; color:var(--ink2); white-space:nowrap; transition:opacity .2s ease; }
   .rc-pin-label.dim{ opacity:.25; }
   .rc-leaflet-map{ position:relative; height:260px; border-radius:12px; overflow:hidden; margin-bottom:14px; border:1px solid var(--line2); background:var(--bg); }
-  .rc-leaflet-map .leaflet-popup-content-wrapper{ border-radius:10px; font-family:'Manrope','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; }
+  .rc-leaflet-map .leaflet-popup-content-wrapper{ border-radius:10px;  }
   .rc-leaflet-map .leaflet-popup-content{ font-size:12.5px; margin:9px 12px; }
   .rc-marker-dot{ width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); transition:transform .15s ease, opacity .15s ease; }
   .rc-marker-dot.now{ width:17px; height:17px; }
@@ -124,7 +87,7 @@
   .rc-country-group{ margin-bottom:22px; }
   .rc-country-group:last-child{ margin-bottom:0; }
   .rc-country-group-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:0 2px 10px; border-bottom:1px solid var(--line2); margin-bottom:12px; }
-  .rc-country-group-name{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:14.5px; font-weight:700; display:flex; align-items:center; gap:6px; }
+  .rc-country-group-name{  font-size:14.5px; font-weight:700; display:flex; align-items:center; gap:6px; }
   .rc-country-group-meta{ font-size:12px; color:var(--ink2); font-weight:700; white-space:nowrap; }
   .rc-country-group-cities{ padding-left:2px; }
   .rc-city-card{ background:var(--surface); border:1px solid var(--line2); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:9px; margin-bottom:12px; }
@@ -165,19 +128,6 @@
   .rc-place-meta{ color:var(--ink2); font-size:12px; flex-shrink:0; }
   .rc-place-empty{ color:var(--ink3); }
 
-  .panels{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:24px; }
-  @media (max-width:640px){ .panels{ grid-template-columns:1fr; } }
-  .panel{ background:var(--surface); border:1px solid var(--line2); border-radius:14px; padding:16px 16px 14px; }
-  .panel-title{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2); margin-bottom:12px; }
-  .donut-row{ display:flex; align-items:center; gap:16px; }
-  .donut{ width:88px; height:88px; border-radius:50%; flex-shrink:0; }
-  .donut-empty{ background:var(--line) !important; }
-  .legend{ flex:1; min-width:0; }
-  .legend-row{ display:flex; align-items:center; gap:7px; font-size:12px; margin-bottom:6px; }
-  .legend-dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
-  .legend-name{ flex-shrink:0; font-weight:600; }
-  .legend-pct{ color:var(--ink2); margin-left:auto; padding-left:8px; }
-
   .cbar-row{ margin-bottom:10px; }
   .cbar-row:last-child{ margin-bottom:0; }
   .cbar-head{ display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; }
@@ -191,52 +141,6 @@
 
   .panel-empty{ font-size:12px; color:var(--ink3); padding:14px 0; text-align:center; }
 
-  .legend-row.clickable, .cbar-row.clickable{ cursor:pointer; border-radius:8px; transition:background .12s; }
-  .legend-row.clickable{ padding:3px 6px; margin:0 -6px 6px; }
-  .cbar-row.clickable{ padding:6px 8px; margin:0 -8px 10px; }
-  .legend-row.clickable:hover, .cbar-row.clickable:hover{ background:var(--bg); }
-  .legend-row.clickable.active, .cbar-row.clickable.active{ background:var(--bg); box-shadow:inset 0 0 0 1px var(--line2); }
-  .panel-detail{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line2); }
-  .panel-detail-head{ display:flex; justify-content:space-between; align-items:baseline; font-size:13px; margin-bottom:8px; }
-  .panel-detail-head span{ color:var(--ink2); font-size:12px; }
-  .panel-detail-list{ max-height:220px; overflow-y:auto; }
-  .panel-detail-row{ display:flex; align-items:center; gap:8px; font-size:12px; padding:5px 0; border-bottom:1px solid var(--line2); }
-  .panel-detail-row:last-child{ border-bottom:none; }
-  .panel-detail-date{ color:var(--ink3); flex-shrink:0; width:40px; }
-  .panel-detail-item{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .panel-detail-amt{ flex-shrink:0; font-weight:600; }
-  .panel-detail-gotolist{
-    width:100%; margin-top:10px; border:1px solid var(--line2); background:var(--bg); color:var(--ink);
-    border-radius:8px; padding:9px; font-size:12.5px; font-weight:700;
-  }
-
-  .sectionhead{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-  .sectionhead h3{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:14px; margin:0; }
-  .sectionhead .count{ font-size:12px; color:var(--ink2); }
-
-  .filterbar{
-    display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;
-    position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 10px; margin-top:-8px;
-  }
-  .filterbar.stuck{ box-shadow:0 6px 12px -8px rgba(20,24,30,.25); border-bottom:1px solid var(--line2); }
-  .filterbar input, .filterbar select{
-    border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:12.5px; background:var(--surface); color:var(--ink);
-  }
-  .filterbar input[type=search]{ flex:1; min-width:120px; }
-  @media (max-width:640px){
-    .filterbar{ flex-wrap:wrap; }
-    .filterbar input[type=search]{ flex:1 1 100%; }
-    .filterbar select{ flex:1 1 calc(50% - 4px); min-width:0; }
-  }
-  .filter-toggle-btn{
-    position:relative; flex-shrink:0; border:1px solid var(--line2); border-radius:8px; padding:8px 12px; font-size:12.5px;
-    font-weight:700; background:var(--surface); color:var(--ink);
-  }
-  .filter-toggle-btn.active{ border-color:var(--accent); color:var(--accent); }
-  .filter-badge{
-    position:absolute; top:-6px; right:-6px; background:var(--accent); color:var(--on-accent); font-size:9.5px; font-weight:700;
-    border-radius:999px; min-width:15px; height:15px; display:flex; align-items:center; justify-content:center; padding:0 3px;
-  }
   .adv-filter-panel{
     background:var(--surface); border:1px solid var(--line2); border-radius:14px; padding:14px; margin:-8px 0 16px;
   }
@@ -260,10 +164,6 @@
   .daygroup-chevron{ display:inline-block; width:14px; color:var(--ink2); font-size:12px; }
   .daygroup-count{ font-weight:500; color:var(--ink2); font-size:12px; margin-right:6px; }
   .daygroup-body{ }
-
-  .summary-panels-wrap{ margin-bottom:24px; }
-  .summary-panels-toggle{ width:100%; text-align:center; padding:9px 0; margin-bottom:10px; border:1.5px solid var(--line2); border-radius:10px; background:var(--surface); color:var(--ink2); font-size:12.5px; font-weight:700; cursor:pointer; }
-  .summary-panels-body .panels{ margin-top:0; }
 
   .day-stats{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; padding:0 4px; }
   .day-stat{
@@ -387,56 +287,8 @@
 
 
   /* ---------- 문자 붙여넣기 ---------- */
-  .smspaste{ margin-top:4px; margin-bottom:14px; }
-  .smspaste textarea{
-    width:100%; resize:vertical; min-height:38px; max-height:120px;
-    border:1px dashed var(--ink3); border-radius:10px; padding:9px 12px; font-size:12.5px;
-    background:var(--surface); color:var(--ink); line-height:1.5;
-  }
-  .smspaste textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-style:solid; }
   .smspaste-note{ display:block; font-size:12px; color:var(--good); margin-top:5px; min-height:14px; }
   .smspaste-note.warn{ color:var(--warn); }
-  .photorecog-row{ margin-top:8px; }
-  .photorecog-btn{
-    display:block; width:100%; text-align:center;
-    border:1px dashed var(--accent); background:var(--bg); color:var(--accent);
-    border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:700;
-  }
-  .photorecog-btn:disabled{ opacity:0.6; }
-
-  /* ---------- 지출 추가 ---------- */
-  .addrow{ margin-bottom:10px; }
-  .addrow-card{
-    background:var(--surface); border:1px solid var(--line2); border-radius:14px;
-    padding:14px 14px 12px; box-shadow:var(--shadow);
-  }
-  .addrow-grid1{ display:grid; grid-template-columns:120px 100px 100px 1fr; gap:8px; margin-bottom:8px; }
-  .addrow-grid2{ display:grid; grid-template-columns:120px 1fr; gap:8px; align-items:center; margin-bottom:8px; }
-  .addrow-card input, .addrow-card select{
-    border:1px solid var(--line2); border-radius:8px; padding:8px 9px; font-size:12.5px; background:var(--bg); color:var(--ink); width:100%;
-  }
-  .addrow-card input:focus, .addrow-card select:focus{ outline:2px solid var(--accent); outline-offset:1px; }
-  .addrow-card .fxrow{ display:none; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
-  .addrow-card .fxrow.show{ display:grid; }
-  .addrow-card .fxrow .fxnote{ grid-column:1/-1; font-size:12px; color:var(--ink3); }
-  .addrow-card button.addbtn{
-    background:var(--ink); color:var(--bg); border:none; border-radius:8px; padding:9px 14px; font-size:12.5px; font-weight:700; white-space:nowrap;
-  }
-  .addrow-card .memorow{ display:flex; gap:8px; margin-top:8px; }
-  .addrow-card .memorow input{ flex:1; }
-  .item-receipt-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
-  .item-receipt-row input{ flex:1; min-width:0; }
-  .receiptbtn{
-    border:1px solid var(--line2); background:var(--bg); color:var(--ink2); border-radius:8px;
-    width:38px; height:36px; flex-shrink:0; font-size:16px; display:flex; align-items:center; justify-content:center; padding:0;
-  }
-  .receiptbtn.has-photo{ border-color:var(--good); color:var(--good); }
-  @media (max-width:640px){
-    .addrow-grid1{ grid-template-columns:1fr 1fr; }
-  }
-
-  .toolbar{ display:flex; gap:10px; flex-wrap:wrap; margin:22px 0 34px; }
-  .toolbar + .toolbar{ margin-top:-24px; }
   .cs-box{ background:var(--surface); border:1px solid var(--accent); border-radius:14px; padding:12px 14px; margin:0 0 14px; }
   .cs-title{ font-weight:700; font-size:14px; }
   .cs-row{ border-top:1px solid var(--line); padding:9px 0; margin-top:8px; }
@@ -463,7 +315,7 @@
   }
   .drawer.show{ transform:translateX(0); }
   .drawer-inner{ padding:24px 22px 40px; }
-  .drawer h2{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:16px; margin:0 0 20px; }
+  .drawer h2{  font-size:16px; margin:0 0 20px; }
   .drawer .closebtn{ float:right; background:none; border:none; font-size:18px; color:var(--ink2); }
   .drawer .block{ margin-bottom:26px; }
   .drawer .block h4{ font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2); margin:0 0 10px; }
@@ -573,16 +425,9 @@
   .bulkbar .bulk-del{ background:var(--warn); color:var(--on-warn); }
   .bulkbar .bulk-cancel{ background:transparent; color:var(--bg); opacity:.8; }
 
-  .fab{
-    position:fixed; right:20px; bottom:26px; width:56px; height:56px; border-radius:50%;
-    background:var(--accent); color:var(--on-accent); border:none; font-size:28px; font-weight:400; line-height:1;
-    display:flex; align-items:center; justify-content:center; box-shadow:0 10px 24px -8px rgba(193,68,14,.55);
-    z-index:90;
-  }
-  .fab:active{ transform:scale(.94); }
   .addexpense-modal{ width:min(480px,94vw); text-align:left; }
   .addexpense-modal .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
-  .addexpense-modal .modal-head h3{ margin:0; font-size:15px; font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; }
+  .addexpense-modal .modal-head h3{ margin:0; font-size:15px;  }
   .addexpense-modal .modal-head .closebtn{ float:none; font-size:20px; }
   .addexpense-modal .smspaste{ margin-top:0; }
 
@@ -631,7 +476,7 @@
     #reportView{ display:block !important; position:absolute; top:0; left:0; width:100%; padding:20px; }
     .no-print{ display:none !important; }
   }
-  .report-title{ font-family:'Unbounded','Malgun Gothic','Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif; font-size:20px; margin-bottom:4px; }
+  .report-title{  font-size:20px; margin-bottom:4px; }
   .report-sub{ color:#555; font-size:13px; margin-bottom:20px; }
   .report-kpis{ display:flex; gap:16px; margin-bottom:24px; }
   .report-kpi{ border:1px solid #ccc; border-radius:10px; padding:12px 16px; flex:1; }
@@ -641,223 +486,392 @@
   .report-table th, .report-table td{ border-bottom:1px solid #ddd; padding:6px 8px; text-align:left; }
   .report-table th{ font-size:10.5px; text-transform:uppercase; color:#666; }
   .report-table td.num{ text-align:right; }
-/* 2026-11-17-a: 폰에서 누르기 쉽게 — 여행 넘기기·닫기·작은 버튼 크기 */
-@media (max-width:640px), (pointer:coarse){
-  .navbtn{ width:44px; height:44px; font-size:18px; }
-  .closebtn{ min-width:40px; min-height:40px; }
-  .iconbtn{ min-height:40px; }
-  .trippick{ min-height:40px; }
+</style>
+<style id="uxStyle">
+/* 2026-12-27: 정희님 확정 시안 "세 가지 모두" — 머니트레일과 같은 색·카드·선 아이콘, 메뉴 4개+지출 추가, 접는 폰 두 화면(600px부터 왼쪽 메뉴+두 칸) */
+[hidden]{ display:none !important; }
+html{ -webkit-text-size-adjust:100%; }
+body{ font-size:15px; line-height:1.5; word-break:keep-all; overflow-wrap:break-word; font-variant-numeric:tabular-nums; padding:0 0 calc(70px + env(safe-area-inset-bottom)); }
+button, summary, a{ -webkit-tap-highlight-color:transparent; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.ux-i{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; pointer-events:none; }
+#uxWrap{ max-width:1180px; margin:0 auto; padding:0 14px 20px; }
+/* 메뉴 */
+.ux-nav{ position:fixed; left:0; right:0; bottom:0; z-index:90; display:flex; background:var(--surface); border-top:1px solid var(--line2); padding:3px 0 calc(3px + env(safe-area-inset-bottom)); }
+.ux-nav button{ position:relative; flex:1; min-height:50px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:none; border:0; font-size:12px; font-weight:600; color:var(--ink3); }
+.ux-nav button[aria-current], .ux-nav .add{ color:var(--accent); }
+.ux-nav .add .ux-i{ background:var(--accent); color:var(--on-accent); border-radius:12px; width:44px; height:30px; padding:3px; }
+.ux-nav button.dot::after{ content:''; position:absolute; top:5px; left:calc(50% + 11px); width:8px; height:8px; border-radius:50%; background:var(--warn); }
+/* 제목 */
+.ux-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:10px 0 8px; }
+.ux-top > div:first-child{ min-width:0; flex:1; }
+.ux-top h1{ margin:0 2px; font-size:25px; line-height:1.2; letter-spacing:-.6px; }
+#uxWrap > .ux-top{ position:relative; } #uxWrap > .ux-top .iconrow{ position:absolute; right:0; top:4px; }  /* 여행 이름 줄이 화면 폭을 다 쓰게 */
+.triprow{ display:flex; align-items:center; gap:2px; min-width:0; }
+select.trippick{ appearance:none; background:none; border:0; color:var(--ink2); font-size:14px; font-weight:600; min-height:40px; padding:0 4px; max-width:46vw; text-overflow:ellipsis; }
+.navbtn{ width:34px; height:40px; background:none; border:0; color:var(--accent); font-size:20px; font-weight:500; }
+.trip-daterange{ margin:0; font-size:13px; color:var(--ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.iconrow{ display:flex; gap:0; }
+.iconbtn{ width:44px; height:44px; padding:0; justify-content:center; border:0; background:none; color:var(--accent); }
+/* 카드·버튼·전환 */
+.ux-pg{ display:grid; gap:10px; grid-template-columns:minmax(0,1fr); align-content:start; }
+.ux-col{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+.ux-card, .cs-box, .panel{ background:var(--surface); border:1px solid var(--line2); border-radius:18px; padding:12px 16px; margin:0; min-width:0; box-shadow:none; text-align:left; color:var(--ink); }
+.ux-s{ font-size:13px; color:var(--ink3); }
+.ux-big{ font-size:31px; font-weight:700; letter-spacing:-.8px; line-height:1.2; }
+.ux-two{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.ux-track{ position:relative; height:9px; background:var(--seg); border-radius:9px; margin:10px 0 5px; }
+.ux-track b{ position:absolute; inset:0 auto 0 0; background:var(--accent); border-radius:9px; max-width:100%; transition:width .35s; }
+.ux-track u{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); }
+.ux-link{ display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; font-size:15px; min-height:50px; }
+.ux-link > span:last-child{ color:var(--accent); font-size:18px; }
+.ux-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:54px; padding:7px 0; background:none; border:0; border-top:1px solid var(--line2); color:var(--ink); font-size:15px; text-align:left; text-decoration:none; }
+.ux-row:first-child, .ux-h + .ux-row{ border-top:0; }
+.ux-row small{ display:block; font-size:13px; color:var(--ink3); }
+.ux-row > span:last-child:not(:first-child){ color:var(--accent); flex:none; }
+.ux-h{ display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--ink3); min-height:30px; }
+.ux-h button{ background:none; border:0; color:var(--accent); font-size:14px; font-weight:600; min-height:40px; padding:0 0 0 12px; }
+.ux-b, .toolbtn, .miniicon, .minimap-load-btn, .drawer .syncbtns button, .drawer .addchip button, .fxrate-row button, .tripitem button, .erow .map-link{
+  background:var(--acbg); color:var(--accent); border:0; border-radius:12px; min-height:42px; padding:0 14px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+.ux-b.p, .drawer .syncbtns button.primary{ background:var(--accent); color:var(--on-accent); }
+.ux-b.p{ width:100%; min-height:50px; font-size:16px; }
+.erow .swipe-del, .miniicon.del{ color:var(--warn); background:none; border:1px solid var(--line2); }
+.ux-seg{ display:flex; background:var(--seg); border-radius:12px; padding:2px; margin:0 0 10px; }
+.ux-seg button{ flex:1; min-height:40px; border:0; background:none; border-radius:10px; font-size:14px; font-weight:600; color:var(--ink); padding:0 8px; }
+.ux-seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
+.ux-chips{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:8px; touch-action:pan-x pan-y pinch-zoom; }
+.ux-chips > .chiprow{ display:contents; }
+.ux-chips button, .chiprow button.chip{ position:relative; flex:none; border:1px solid var(--line2); background:var(--surface); color:var(--ink); border-radius:99px; min-height:42px; padding:0 14px; font-size:14px; font-weight:600; }
+.ux-chips button[aria-pressed="true"], .ux-chips button.active, .chiprow button.chip[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.filter-badge{ position:static; margin-left:5px; display:inline-block; background:var(--on-accent); color:var(--accent); font-size:12px; line-height:18px; min-width:18px; height:18px; }
+input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:var(--accent); }
+#searchInput, #sortOrder, .addexpense-modal input, .addexpense-modal select, .addexpense-modal textarea, .drawer input[type=text], .drawer input[type=number], .drawer input[type=date], .drawer input[type=url], .drawer input[type=password], .drawer select, .drawer .addchip input, .fxrate-row input, .amount-range-row input,
+.erow.editmode input, .erow.editmode select, .expinfo-assign select, .bulk-draft-grid input, .bulk-draft-grid select, .cs-input{
+  width:100%; min-width:0; min-height:44px; border:1px solid var(--line2); border-radius:12px; padding:0 12px; font-size:15px; background:var(--sub); color:var(--ink); }
+.addexpense-modal textarea{ padding:10px 12px; }
+#searchInput{ background:var(--surface); margin-bottom:10px; }
+.adv-filter-panel{ border-radius:18px; margin:0 0 10px; }
+.adv-filter-label{ font-size:13px; text-transform:none; letter-spacing:0; }
+/* 지출 줄 */
+#dayGroups{ display:grid; gap:10px; grid-template-columns:minmax(0,1fr); align-items:start; }
+.daygroup{ background:var(--surface); border:1px solid var(--line2); border-radius:18px; padding:4px 16px; margin:0; min-width:0; }
+.daygroup-head{ border:0; padding:0; margin:0; min-height:42px; align-items:center; color:var(--ink3); }
+.daygroup-head .dtitle, .daygroup-head .dtotal{ font-size:13px; font-weight:600; color:var(--ink3); }
+.daygroup-chevron{ color:var(--accent); width:16px; }
+.erow{ border-bottom:0; border-top:1px solid var(--line2); }
+#todayRows .erow:first-child{ border-top:0; }
+.erow .row1{ min-height:54px; padding:7px 0; gap:10px; }
+.erow .item{ white-space:normal; font-size:15px; font-weight:500; line-height:1.35; overflow-wrap:anywhere; }
+.erow .item small{ display:block; font-size:13px; font-weight:400; color:var(--ink3); }
+.erow .amt{ font-size:15px; font-weight:600; }
+.erow .amt .fx{ font-size:13px; font-weight:400; color:var(--ink3); }
+.erow .chev{ display:none; }
+.erow .expand{ padding:0 0 10px; }
+.erow .expand .memo{ font-size:14px; }
+.erow .country-badge{ border:0; background:none; padding:0; font-size:13px; font-weight:500; }
+.erow .swipe-del{ border:0; border-radius:0; background:var(--warn); color:var(--on-warn); min-height:0; }
+.erow.editmode{ padding:12px 0; grid-template-columns:minmax(0,1fr); }
+.erow.editmode .edit-amount-row select{ flex:0 0 96px; }
+.erow.editmode .rowbtns .miniicon.save-btn, .day-note-btns.rowbtns .miniicon.save-btn{ background:var(--accent); color:var(--on-accent); }
+.day-stats{ padding:0; } .day-stat{ background:var(--sub); border:0; border-radius:12px; }
+.day-route-wrap, .day-note-wrap{ padding:0; } .day-route-list, .day-note-preview{ background:var(--sub); border:0; border-radius:12px; font-size:14px; }
+.day-note{ font-size:15px; border-radius:12px; }
+.route-item{ font-size:14px; min-height:40px; } .route-item .route-num{ font-size:12px; width:20px; height:20px; } .route-item .route-time{ width:42px; font-size:13px; } .route-item .route-map-link{ color:var(--accent); }
+.day-extra{ padding-bottom:12px; }
+/* 확인할 해외 결제 */
+.cs-title{ font-size:15px; } .cs-main{ font-size:15px; } .cs-sub{ font-size:13px; color:var(--ink3); } .cs-btns{ justify-content:flex-start; }
+/* 지출 추가 */
+.addexpense-modal{ inset:auto 0 0 0; top:auto; left:0; transform:none; width:100%; max-width:none; max-height:96vh; max-height:96dvh; background:var(--surface); border-radius:22px 22px 0 0; border-top:1px solid var(--line2); padding:10px 14px 0; }
+.addexpense-modal.show{ transform:none; display:flex; flex-direction:column; gap:8px; }
+.addexpense-modal > *{ flex:none; }
+.addexpense-modal .modal-head{ margin:0; gap:8px; } .addexpense-modal .modal-head h3{ font-size:16px; white-space:nowrap; }
+.addexpense-modal .ux-seg{ margin:0; min-width:150px; }
+.ux-amtrow{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; min-height:42px; }
+.ux-amt{ font-size:36px; font-weight:700; letter-spacing:-1px; line-height:1.15; overflow-wrap:anywhere; } .ux-amt span{ font-size:17px; letter-spacing:0; }
+#fxPreview{ color:var(--accent); font-size:16px; font-weight:700; white-space:nowrap; }
+.addexpense-modal .fxrow{ display:none; grid-template-columns:minmax(0,1fr); gap:4px; }
+.addexpense-modal .fxrow.show.need, .addexpense-modal.more .fxrow.show{ display:grid; }
+.fxnote{ font-size:13px; color:var(--ink3); }
+.ux-cat{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.ux-cat button{ min-height:42px; border:1px solid var(--line2); background:var(--surface); color:var(--ink); border-radius:99px; font-size:14px; font-weight:600; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ux-cat button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+.ux-when{ background:none; border:0; color:var(--ink3); font-size:13px; text-align:left; min-height:32px; padding:0 2px; display:flex; justify-content:space-between; gap:8px; } .ux-when b{ color:var(--accent); font-weight:600; white-space:nowrap; }
+.ux-more{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } .ux-more .w{ grid-column:1/-1; }
+.ux-kp{ display:grid; grid-template-columns:repeat(12,1fr); gap:6px; touch-action:manipulation; } .ux-kp button{ grid-column:span 4; background:var(--sub); border:0; border-radius:12px; min-height:46px; font-size:21px; font-weight:600; color:var(--ink); } .ux-kp button.q{ grid-column:span 3; } .ux-kp button:active{ background:var(--acbg); }
+.ux-kp button svg{ vertical-align:middle; }
+.ux-save{ position:sticky; bottom:0; background:var(--surface); padding:2px 0 calc(12px + env(safe-area-inset-bottom)); }
+.receiptbtn{ width:auto; height:auto; min-height:44px; border:0; border-radius:12px; background:var(--acbg); color:var(--accent); font-size:14px; font-weight:600; } .receiptbtn::after{ content:'영수증 사진 붙이기'; } .receiptbtn.has-photo{ color:var(--good); } .receiptbtn.has-photo::after{ content:'사진 붙음 · 바꾸기'; }
+.smspaste-note{ font-size:13px; } .smspaste-note:empty{ display:none; }
+/* 여행길·정산 */
+.rc-stats, .rc-subtabs{ display:none; }
+.rc-leaflet-map{ height:clamp(190px,34vh,420px); margin:0; border-radius:14px; isolation:isolate; }
+.rc-route-frame{ border-radius:14px; }
+.rc-play-dot{ width:22px; height:22px; border-radius:50%; background:var(--accent); border:3px solid #fff; box-shadow:0 1px 6px rgba(0,0,0,.45); }
+.rc-moving{ transition:transform .45s ease; }
+.rc-chips{ margin:10px 0; } .rc-chip{ min-height:42px; border-radius:99px; font-size:13px; }
+.rc-mini-card, .rc-city-card{ border-radius:18px; margin:0; }
+.rc-mini-grid, .rc-country-group-cities{ display:grid; gap:10px; padding:0; grid-template-columns:minmax(0,1fr); }
+.rc-city-tag{ font-size:13px; padding:9px 12px; border:1px solid var(--line2); }
+.rc-place-row{ font-size:14px; min-height:44px; } .rc-hint, .rc-place-meta, .rc-spend{ font-size:13px; margin:0; color:var(--ink3); }
+.ux-bar{ display:grid; grid-template-columns:62px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; min-height:44px; padding:0; background:none; border:0; color:var(--ink); font-size:14px; text-align:left; } .ux-bar .ux-track{ margin:0; } .ux-bar > span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ux-bar.sm{ min-height:28px; }
+.ux-ok{ color:var(--good); } .ux-bad{ color:var(--warn); }
+.panel-title{ font-size:15px; font-weight:700; text-transform:none; letter-spacing:0; color:var(--ink); margin:0; }
+/* 설정: 메뉴를 남긴 전체 화면 */
+#overlay{ display:none !important; }
+.drawer{ inset:0 0 calc(57px + env(safe-area-inset-bottom)) 0; width:auto; height:auto; z-index:80; box-shadow:none; transform:none; display:none; transition:none; }
+.drawer.show{ display:block; }
+.drawer-inner{ max-width:1180px; margin:0 auto; padding:0 14px 24px; }
+.drawer-inner > .ux-top h1{ font-size:25px; }
+.drawer .block{ margin:0; border-top:1px solid var(--line2); } .ux-h + .block{ border-top:0; }
+.drawer summary{ list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:50px; font-size:15px; cursor:pointer; } .drawer summary::-webkit-details-marker{ display:none; }
+.drawer .block > summary::after{ content:'›'; color:var(--accent); font-size:18px; } .drawer .block[open] > summary::after{ transform:rotate(90deg); }
+.drawer .block-body{ padding:2px 0 14px; }
+.drawer .note, .drawer label{ font-size:13px; color:var(--ink3); } .drawer .checkrow{ min-height:42px; font-size:14px; color:var(--ink); margin:0; } .drawer .checkrow input[type=checkbox]{ width:20px; height:20px; min-height:0; accent-color:var(--accent); }
+.drawer .syncbtns{ flex-wrap:wrap; } .drawer .syncbtns button{ flex:1 1 auto; }
+.fxrate-row{ flex-wrap:wrap; } .fxrate-row input{ flex:1 1 90px; }
+.chip{ min-height:38px; font-size:14px; } .chip button{ min-width:32px; min-height:36px; font-size:15px; }
+.toolbtn.warn-btn{ background:none; border:1px solid var(--warn); }
+/* 창·알림 */
+.modal:not(.addexpense-modal){ background:var(--surface); border-radius:22px; } .closebtn{ min-width:44px; min-height:44px; }
+.highlight-tab{ min-height:42px; font-size:14px; border-radius:12px; } .highlight-date, .highlight-total{ font-size:14px; } .highlight-meta{ font-size:13px; }
+.highlight-row:hover{ background:none; }
+.toast{ left:14px; right:14px; bottom:calc(68px + env(safe-area-inset-bottom)); transform:translateY(20px); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 8px 8px 16px; min-height:46px; border-radius:14px; font-size:14px; }
+.toast.show{ transform:none; } .toast.undo.show{ pointer-events:auto; } .toast button{ background:none; border:0; color:inherit; font-weight:700; text-decoration:underline; min-height:40px; padding:0 10px; white-space:nowrap; }
+.bulkbar{ width:max-content; max-width:calc(100vw - 24px); bottom:calc(66px + env(safe-area-inset-bottom)); visibility:hidden; } .bulkbar.show{ visibility:visible; } .bulkbar select, .bulkbar button{ min-height:42px; font-size:14px; }
+#updateBanner{ bottom:calc(68px + env(safe-area-inset-bottom)) !important; }
+#updateBanner button{ min-height:40px; }
+.empty{ font-size:14px; }
+/* 펼친 화면(600px부터): 왼쪽 메뉴 + 두 칸, 지출 추가는 오른쪽 칸 */
+@media (min-width:600px){
+  body{ padding:0 0 0 78px; }
+  .ux-nav{ top:0; right:auto; width:78px; flex-direction:column; justify-content:flex-start; gap:8px; padding:16px 0 0; border-top:0; border-right:1px solid var(--line2); overflow-y:auto; }
+  .ux-nav button{ flex:none; } .ux-nav .add{ order:-1; margin-bottom:6px; }
+  .ux-pg{ grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:start; }
+  #dayGroups, .rc-mini-grid, .rc-country-group-cities{ grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .daygroup.one{ grid-column:1/-1; } .daygroup.one .daygroup-body{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:0 18px; align-items:start; }
+  .drawer{ inset:0 0 0 78px; }
+  .addexpense-modal{ inset:0 0 0 auto; left:auto; width:calc((100vw - 78px) / 2 + 20px); max-height:none; border-radius:0; border-top:0; border-left:1px solid var(--line2); overflow-y:auto; }
+  #addExpenseOverlay{ display:none !important; }
+  .ux-kp button{ min-height:56px; }
+  body.adding #uxWrap{ margin-right:calc((100vw - 78px) / 2 + 20px); } body.adding .ux-pg, body.adding #dayGroups, body.adding .rc-mini-grid, body.adding .rc-country-group-cities, body.adding .daygroup.one .daygroup-body{ grid-template-columns:minmax(0,1fr); }
+  .toast{ left:92px; right:auto; min-width:300px; max-width:calc(100vw - 106px); bottom:16px; } .bulkbar{ bottom:16px; left:calc(50% + 39px); } #updateBanner{ left:92px !important; bottom:14px !important; }
 }
+@media (min-width:600px) and (max-height:560px){ .ux-kp button{ min-height:42px; } }
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+@media print{ body{ padding:0; } #uxWrap, .ux-nav, .drawer, .modal, .toast{ display:none !important; } }
 </style>
 </head>
 <body>
 
-<div class="hero">
-  <div class="hero-inner">
-    <div class="hero-top">
-      <div>
-        <div class="triprow">
-          <button class="navbtn" id="prevTrip">‹</button>
-          <select class="trippick" id="tripPick"></select>
-          <button class="navbtn" id="nextTrip">›</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-today" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.500A1.500 1.500 0 0 1 4 19z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M6 3.500h12V21l-3-1.800-3 1.800-3-1.800L6 21zM9 8.500h6M9 12.500h6"/></symbol>
+<symbol id="i-road" viewBox="0 0 24 24"><path d="M12 21s6.500-5.700 6.500-11a6.500 6.500 0 0 0-13 0C5.500 15.300 12 21 12 21z"/><circle cx="12" cy="10" r="2.400"/></symbol>
+<symbol id="i-sum" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></symbol>
+</defs></svg>
+
+<nav class="ux-nav" id="uxNav" aria-label="메뉴">
+  <button type="button" data-go="today"><svg class="ux-i" aria-hidden="true"><use href="#i-today"/></svg><span>오늘</span></button>
+  <button type="button" data-go="list"><svg class="ux-i" aria-hidden="true"><use href="#i-list"/></svg><span>내역</span></button>
+  <button type="button" class="add" id="addExpenseFab"><svg class="ux-i" aria-hidden="true"><use href="#i-plus"/></svg><span>지출 추가</span></button>
+  <button type="button" data-go="road"><svg class="ux-i" aria-hidden="true"><use href="#i-road"/></svg><span>여행길</span></button>
+  <button type="button" data-go="sum"><svg class="ux-i" aria-hidden="true"><use href="#i-sum"/></svg><span>정산</span></button>
+</nav>
+
+<div id="uxWrap">
+  <header class="ux-top">
+    <div>
+      <h1 id="uxTitle">오늘</h1>
+      <div class="triprow">
+        <button type="button" class="navbtn" id="prevTrip" aria-label="이전 여행">‹</button>
+        <select class="trippick" id="tripPick" aria-label="여행 고르기"></select>
+        <button type="button" class="navbtn" id="nextTrip" aria-label="다음 여행">›</button>
+        <span class="trip-daterange" id="tripDateRange"></span>
+      </div>
+    </div>
+    <div class="iconrow">
+      <button type="button" class="iconbtn" id="themeToggle" aria-label="다크 모드"><svg class="ux-i" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button type="button" class="iconbtn" id="settingsToggle" aria-label="설정"><svg class="ux-i" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <!-- 화면 4개: 새 칸은 알맞은 data-view 안에 넣는다. 보이기는 uxGo()가 정한다 -->
+  <section data-view="today">
+    <div class="ux-pg">
+      <div class="ux-col">
+        <div class="ux-card">
+          <div class="ux-s" id="todayLabel"></div>
+          <div class="ux-big" id="todayBig"></div>
+          <div class="ux-track" id="todayTrack"><b></b><u></u></div>
+          <div class="ux-two ux-s"><span>전체 <span id="spentView">0원</span></span><span id="todayLeft"></span></div>
+          <div class="ux-s" id="heroSubLine"></div>
         </div>
-        <div class="trip-daterange" id="tripDateRange"></div>
+        <button type="button" class="ux-card ux-link" id="todayDaily" data-go="sum.bud"></button>
+        <div id="cardSmsBox" class="cs-box" style="display:none;"></div>
       </div>
-      <div class="iconrow">
-        <button class="iconbtn" id="installBtn">⬇ 앱 설치</button>
-        <button class="iconbtn" id="themeToggle">🌓 다크모드</button>
-        <button class="iconbtn" id="settingsToggle">⚙ 설정</button>
-      </div>
-    </div>
-    <div class="heronum">
-      <div class="l">총 지출</div>
-      <div class="v tabular" id="spentView">0원</div>
-      <div class="sub" id="heroSubLine"></div>
-    </div>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="body">
-
-    <div id="cardSmsBox" class="cs-box" style="display:none;"></div>
-
-    <div class="maintabs" id="mainTabs">
-      <button type="button" class="maintab active" id="mainTabExpense" data-maintab="expense">📋 지출내역</button>
-      <button type="button" class="maintab" id="mainTabRecap" data-maintab="recap">🗺 여행기록</button>
-    </div>
-
-    <div id="expenseTabPanel">
-
-    <div class="summary-panels-wrap">
-      <button type="button" class="summary-panels-toggle" id="summaryPanelsToggle">요약 보기 ▾</button>
-      <div class="summary-panels-body" id="summaryPanelsBody">
-        <div class="panels">
-          <div class="panel">
-            <div class="panel-title">카테고리별 비중</div>
-            <div id="categoryPanel"></div>
-          </div>
-          <div class="panel">
-            <div class="panel-title">국가별 지출 비교</div>
-            <div id="countryPanel"></div>
-          </div>
-        </div>
+      <div class="ux-card">
+        <div class="ux-h"><span id="todayListLabel"></span><button type="button" data-go="list">전체 보기</button></div>
+        <div id="todayRows"></div>
       </div>
     </div>
+  </section>
 
-    <div class="sectionhead">
-      <h3>지출 내역</h3>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span class="count" id="tripLabel"></span>
-        <button type="button" class="toolbtn" id="bulkModeToggle">☑ 선택</button>
-      </div>
+  <section data-view="list" hidden>
+    <div class="ux-chips" id="uxDayChips"></div>
+    <div class="ux-chips">
+      <div class="chiprow" id="filterCategoryChips"></div>
+      <button type="button" id="advFilterToggle">필터<span class="filter-badge" id="filterBadge" style="display:none;"></span></button>
+      <button type="button" id="bulkModeToggle">선택</button>
     </div>
-
-    <div class="filterbar" id="filterbar">
-      <input type="search" id="searchInput" placeholder="🔍 항목·메모·상호명 검색">
-      <select id="sortOrder">
-        <option value="date_asc">날짜 오래된순</option>
-        <option value="date_desc">날짜 최신순</option>
-        <option value="amount_desc">금액 높은순</option>
-        <option value="amount_asc">금액 낮은순</option>
-      </select>
-      <button type="button" class="filter-toggle-btn" id="advFilterToggle">🔧 필터<span class="filter-badge" id="filterBadge" style="display:none;"></span></button>
-    </div>
-
+    <input type="search" id="searchInput" placeholder="항목·메모·상호명 검색" aria-label="지출 검색">
     <div class="adv-filter-panel" id="advFilterPanel" style="display:none;">
       <div class="adv-filter-group">
-        <div class="adv-filter-label">카테고리 (복수 선택 가능)</div>
-        <div class="chiprow" id="filterCategoryChips"></div>
+        <div class="adv-filter-label">정렬</div>
+        <select id="sortOrder" aria-label="정렬">
+          <option value="date_desc">날짜 최신순</option>
+          <option value="date_asc">날짜 오래된순</option>
+          <option value="amount_desc">금액 높은순</option>
+          <option value="amount_asc">금액 낮은순</option>
+        </select>
       </div>
       <div class="adv-filter-group">
-        <div class="adv-filter-label">국가 (복수 선택 가능)</div>
+        <div class="adv-filter-label">국가 (여러 개 선택)</div>
         <div class="chiprow" id="filterCountryChips"></div>
       </div>
       <div class="adv-filter-group">
-        <div class="adv-filter-label">금액 범위</div>
+        <div class="adv-filter-label">금액 범위(원)</div>
         <div class="amount-range-row">
           <input type="number" id="filterAmountMin" placeholder="최소 금액" min="0" step="1000" inputmode="numeric">
           <span>~</span>
           <input type="number" id="filterAmountMax" placeholder="최대 금액" min="0" step="1000" inputmode="numeric">
         </div>
       </div>
-      <button type="button" class="toolbtn" id="clearAdvFilterBtn" style="width:100%; justify-content:center;">필터 초기화</button>
+      <button type="button" class="toolbtn" id="clearAdvFilterBtn" style="width:100%;">필터 초기화</button>
     </div>
-
+    <div class="ux-h"><span id="tripLabel"></span></div>
     <div id="dayGroups"></div>
-    <div id="emptyState" class="empty" style="display:none;">아직 지출 내역이 없습니다. 아래에서 추가해보세요.</div>
+    <div id="emptyState" class="empty" style="display:none;"></div>
+  </section>
 
-    <button type="button" class="fab" id="addExpenseFab" title="지출 추가">+</button>
+  <section data-view="road" hidden><div id="recapTabPanel"></div></section>
 
-    <div class="bulkbar" id="bulkBar">
-      <span class="bulkcount" id="bulkCount">0개 선택됨</span>
-      <select id="bulkCategorySelect"></select>
-      <button type="button" class="bulk-apply-cat" id="bulkApplyCategoryBtn">카테고리 변경</button>
-      <button type="button" class="bulk-del" id="bulkDeleteBtn">🗑 삭제</button>
-      <button type="button" class="bulk-cancel" id="bulkCancelBtn">선택 해제</button>
+  <section data-view="sum" hidden>
+    <div class="ux-seg" id="sumSeg">
+      <button type="button" data-go="sum.bud">예산</button>
+      <button type="button" data-go="sum.stat">통계</button>
+      <button type="button" data-go="sum.out">내보내기</button>
     </div>
-
-    <div class="overlay" id="addExpenseOverlay"></div>
-    <div class="modal addexpense-modal" id="addExpenseModal">
-      <div class="modal-head">
-        <h3>지출 추가</h3>
-        <button class="closebtn" id="addExpenseModalClose">✕</button>
-      </div>
-
-      <div class="smspaste">
-        <textarea id="smsPasteInput" rows="1" placeholder="📩 카드 승인 문자를 여기에 붙여넣으면 아래 입력칸에 자동으로 채워집니다 (해외승인 문자도 인식 시도)"></textarea>
-        <span class="smspaste-note" id="smsPasteNote"></span>
-        <div class="photorecog-row">
-          <input type="file" id="photoRecognizeFile" accept="image/*" style="display:none;">
-          <button type="button" class="photorecog-btn" id="photoRecognizeBtn">📷 사진에서 인식 (영수증 · 승인문자 캡처)</button>
-          <span class="smspaste-note" id="photoRecognizeNote"></span>
+    <div data-sum="bud"><div class="ux-pg" id="budgetPanel"></div></div>
+    <div data-sum="stat" hidden>
+      <div class="ux-pg">
+        <div class="ux-card">
+          <div class="panel-title">어디에 썼나</div>
+          <div class="ux-s">막대를 누르면 그 지출만 모아 봐요</div>
+          <div id="categoryPanel"></div>
         </div>
-        <div class="photorecog-row">
-          <input type="file" id="bulkPhotoFile" accept="image/*" multiple style="display:none;">
-          <button type="button" class="photorecog-btn" id="bulkPhotoBtn">🗂 영수증 여러 장 한번에 등록</button>
-        </div>
-      </div>
-
-      <div class="addrow">
-        <div class="addrow-card">
-          <div class="addrow-grid1">
-            <input type="date" id="newDate">
-            <select id="newCategory"></select>
-            <select id="newCountry"></select>
-            <select id="newCity"></select>
+        <div class="ux-col">
+          <div class="ux-card">
+            <div class="panel-title">국가별 지출 비교</div>
+            <div id="countryPanel"></div>
           </div>
-          <div class="addrow-grid2">
-            <select id="newCurrency"></select>
-            <input type="number" id="newAmount" placeholder="금액" min="0" step="1">
-          </div>
-          <div class="item-receipt-row">
-            <input type="text" id="newItem" placeholder="지출 항목" autocomplete="off">
-            <input type="file" id="newReceiptFile" accept="image/*" style="display:none;">
-            <button type="button" class="receiptbtn" id="newReceiptBtn" title="영수증 사진 추가">📷</button>
-          </div>
-          <div class="fxrow" id="fxRow">
-            <input type="number" id="newFxRate" placeholder="환율 (1단위 = ?원)" min="0" step="any">
-            <div class="tabular" id="fxPreview" style="font-size:12.5px; color:var(--ink2); align-self:center;"></div>
-            <div class="fxnote">해외통화 선택 시 그날 실제 적용된 환율을 입력해주세요. 마지막 입력값을 기억해둡니다.</div>
-          </div>
-          <div class="memorow">
-            <input type="text" id="newMemo" placeholder="메모 (선택)">
-          </div>
-          <div class="memorow">
-            <input type="text" id="newPlaceName" placeholder="상호명 (선택)" style="max-width:38%;">
-            <input type="text" id="newPlaceAddr" placeholder="🗺 구글지도 주소/링크 (선택)">
-          </div>
-          <div class="memorow">
-            <input type="text" id="newTime" placeholder="⏱ 시각 HH:MM (카드승인문자 자동인식, 선택)" style="max-width:48%;">
-          </div>
-          <div class="memorow">
-            <button type="button" class="addbtn" id="addExpenseBtn" style="width:100%;">+ 추가</button>
+          <div class="ux-card">
+            <button type="button" class="ux-row" id="highlightBtn"><span>여행 하이라이트<small>날짜별·장소별로 모아 보기</small></span><span>›</span></button>
+            <button type="button" class="ux-row" id="allTripStatsBtn"><span>전체 여행 통계<small>모든 여행을 합쳐서</small></span><span>›</span></button>
           </div>
         </div>
       </div>
     </div>
-
-    <div class="toolbar">
-      <button class="toolbtn" id="exportBtn">⬇ 내보내기 (백업 파일)</button>
-      <button class="toolbtn" id="importBtn">⬆ 가져오기 (복원)</button>
-      <input type="file" id="importFile" accept="application/json" style="display:none;">
-      <button class="toolbtn" id="toolbarMoreBtn">⋯ 더보기</button>
-      <button class="toolbtn" id="syncBadge" style="display:none;" title="백업 상태 · 눌러서 자세히 보기"></button>
+    <div data-sum="out" hidden>
+      <div class="ux-pg">
+        <div class="ux-card">
+          <button type="button" class="ux-row" id="reportBtn"><span>정산 리포트<small>인쇄·PDF로 보내기</small></span><span>›</span></button>
+          <button type="button" class="ux-row" id="galleryBtn"><span>영수증 모아 보기<small>붙여 둔 사진만 한눈에</small></span><span>›</span></button>
+          <button type="button" class="ux-row" id="csvExportBtn"><span>엑셀용 파일(CSV)<small>표로 열어 보기</small></span><span>›</span></button>
+        </div>
+        <div class="ux-card">
+          <button type="button" class="ux-row" id="driveSyncNowBtn"><span>지금 백업<small>Google Drive에 저장</small></span><span>›</span></button>
+          <button type="button" class="toolbtn" id="syncBadge" style="display:none;" title="백업 상태 · 눌러서 다시 백업"></button>
+          <button type="button" class="ux-row" id="exportBtn"><span>백업 파일 저장<small>이 기기에 파일로 보관</small></span><span>›</span></button>
+          <button type="button" class="ux-row" id="importBtn"><span>백업 파일 가져오기<small>덮어쓰기 전에 지금 것을 보관해요</small></span><span>›</span></button>
+          <input type="file" id="importFile" accept="application/json" style="display:none;">
+        </div>
+      </div>
     </div>
-    <div class="toolbar" id="toolbarExtra" style="display:none;">
-      <button class="toolbtn" id="csvExportBtn">📄 CSV 내보내기</button>
-      <button class="toolbtn" id="reportBtn">🧾 정산 리포트</button>
-      <button class="toolbtn" id="galleryBtn">🖼 영수증 갤러리</button>
-      <button class="toolbtn" id="highlightBtn">🗓 여행 하이라이트</button>
-      <button class="toolbtn" id="allTripStatsBtn">📊 전체 여행 통계</button>
-      <button class="toolbtn" id="driveSyncNowBtn">☁ Google Drive로 백업</button>
-    </div>
+  </section>
+</div>
 
-    </div>
+<div class="bulkbar" id="bulkBar">
+  <span class="bulkcount" id="bulkCount">0개 선택됨</span>
+  <select id="bulkCategorySelect" aria-label="바꿀 카테고리"></select>
+  <button type="button" class="bulk-apply-cat" id="bulkApplyCategoryBtn">카테고리 변경</button>
+  <button type="button" class="bulk-del" id="bulkDeleteBtn">삭제</button>
+  <button type="button" class="bulk-cancel" id="bulkCancelBtn">선택 해제</button>
+</div>
 
-    <div id="recapTabPanel" style="display:none;"></div>
-
+<div class="overlay" id="addExpenseOverlay"></div>
+<div class="modal addexpense-modal" id="addExpenseModal" role="dialog" aria-label="지출 추가">
+  <div class="modal-head">
+    <h3>지출 추가</h3>
+    <div class="ux-seg" id="curSeg"></div>
+    <button type="button" class="ux-b" id="addExpenseModalClose">닫기</button>
   </div>
+  <div class="ux-amtrow"><div class="ux-amt" id="amtView" aria-live="polite"></div><div id="fxPreview"></div></div>
+  <input type="hidden" id="newAmount">
+  <div class="fxrow" id="fxRow">
+    <input type="number" id="newFxRate" placeholder="환율 (1단위 = 몇 원?)" min="0" step="any" inputmode="decimal" aria-label="환율">
+    <div class="fxnote">한 번 넣으면 기억해서 다음부터 자동으로 채워요.</div>
+  </div>
+  <div class="ux-cat" id="catBtns"></div>
+  <select id="newCategory" hidden></select>
+  <button type="button" class="ux-when" id="addWhen"></button>
+  <div class="ux-more" id="addMore" hidden>
+    <input type="text" class="w" id="newItem" aria-label="항목 이름" autocomplete="off">
+    <input type="date" id="newDate" aria-label="날짜">
+    <input type="text" id="newTime" placeholder="시각 HH:MM" aria-label="시각" inputmode="numeric">
+    <select id="newCountry" aria-label="국가"></select>
+    <select id="newCity" aria-label="도시"></select>
+    <select id="newCurrency" aria-label="통화"></select>
+    <input type="text" id="newPlaceName" placeholder="상호명" aria-label="상호명">
+    <input type="text" class="w" id="newMemo" placeholder="메모" aria-label="메모">
+    <input type="text" class="w" id="newPlaceAddr" placeholder="구글지도 주소·링크" aria-label="구글지도 주소">
+    <input type="file" id="newReceiptFile" accept="image/*" style="display:none;">
+    <button type="button" class="receiptbtn w" id="newReceiptBtn" title="영수증 사진 추가"></button>
+  </div>
+  <div id="smsBox" hidden><textarea id="smsPasteInput" rows="3" style="width:100%;" placeholder="카드 승인 문자를 붙여넣으면 금액·가게·날짜가 자동으로 채워져요"></textarea></div>
+  <span class="smspaste-note" id="smsPasteNote"></span>
+  <span class="smspaste-note" id="photoRecognizeNote"></span>
+  <div class="ux-kp" id="amtKeys"></div>
+  <div class="ux-chips" style="margin:0;">
+    <button type="button" id="addMoreBtn" aria-expanded="false">자세히</button>
+    <button type="button" id="photoRecognizeBtn">사진에서 읽기</button>
+    <button type="button" id="smsOpenBtn">문자 붙여넣기</button>
+    <button type="button" id="bulkPhotoBtn">영수증 여러 장</button>
+  </div>
+  <input type="file" id="photoRecognizeFile" accept="image/*" style="display:none;">
+  <input type="file" id="bulkPhotoFile" accept="image/*" multiple style="display:none;">
+  <div class="ux-save"><button type="button" class="ux-b p" id="addExpenseBtn">저장</button></div>
 </div>
 
 <div class="overlay" id="overlay"></div>
-<div class="drawer" id="drawer">
+<div class="drawer" id="drawer" role="dialog" aria-label="설정">
   <div class="drawer-inner">
-    <button class="closebtn" id="drawerClose">✕</button>
-    <h2>설정</h2>
-
-    <div class="block">
-      <h4>여행(트립) 관리</h4>
+    <div class="ux-top"><h1>설정</h1><button type="button" class="ux-b" id="drawerClose">닫기</button></div>
+    <div class="ux-pg">
+      <div class="ux-card">
+        <div class="ux-h">이 여행</div>
+        <details class="block" id="setTrips"><summary>여행 고르기·새 여행</summary><div class="block-body">
       <div class="triplist" id="tripList"></div>
       <div class="fieldrow" style="margin-top:14px;">
         <label>새 여행 이름</label>
         <input type="text" id="newTripName" placeholder="예: 영국·스페인 여행">
       </div>
       <button class="toolbtn" id="addTripBtn" style="width:100%; justify-content:center;">+ 새 여행 추가</button>
-    </div>
-
-    <div class="block">
-      <h4>현재 여행 설정</h4>
+        </div></details>
+        <details class="block" id="setTripInfo"><summary>이름·기간·예산</summary><div class="block-body">
       <div class="fieldrow">
         <label>여행 이름</label>
         <input type="text" id="tripNameInput">
@@ -875,71 +889,63 @@
         <input type="number" step="1000" min="0" inputmode="numeric" id="tripBudgetInput" placeholder="예: 3000000">
       </div>
       <button class="toolbtn" id="saveTripBtn" style="width:100%; justify-content:center;">현재 여행 정보 저장</button>
-    </div>
-
-    <div class="block">
-      <h4>카테고리 관리</h4>
+        </div></details>
+        <details class="block" id="setFx"><summary>환율</summary><div class="block-body">
+      <p class="note" style="margin-bottom:10px;">여기서 저장해두면 해당 통화로 지출을 추가하거나 카드승인 문자를 인식할 때 환율이 자동으로 채워집니다. "자동 조회"는 인터넷에서 최근 환율을 가져와 칸에 채워주기만 합니다 — 실제 카드 승인 환율과 다를 수 있으니 확인 후 저장해주세요.</p>
+      <div id="fxRatePanel"></div>
+        </div></details>
+        <details class="block"><summary>이 여행 삭제</summary><div class="block-body">
+      <p class="note">현재 선택된 여행과 그 안의 모든 지출 내역이 삭제됩니다. 삭제 후 30일 동안은 설정 › 앱 › 삭제 보관함에서 복구할 수 있습니다.</p>
+      <button class="toolbtn warn-btn" id="deleteTripBtn" style="width:100%; justify-content:center; border-color:var(--warn); color:var(--warn);">이 여행 삭제</button>
+        </div></details>
+      </div>
+      <div class="ux-card">
+        <div class="ux-h">입력 목록</div>
+        <details class="block"><summary>카테고리</summary><div class="block-body">
       <div class="chiprow" id="categoryChips"></div>
       <div class="addchip">
         <input type="text" id="newCategoryInput" placeholder="새 카테고리 (예: 쇼핑)">
         <button id="addCategoryBtn">추가</button>
       </div>
-    </div>
-
-    <div class="block">
-      <h4>국가 관리</h4>
+        </div></details>
+        <details class="block"><summary>국가</summary><div class="block-body">
       <div class="chiprow" id="countryChips"></div>
       <div class="addchip">
         <input type="text" id="newCountryInput" placeholder="새 국가 (예: 프랑스)">
         <button id="addCountryBtn">추가</button>
       </div>
-    </div>
-
-    <div class="block">
-      <h4>도시 관리</h4>
+        </div></details>
+        <details class="block"><summary>도시</summary><div class="block-body">
       <p class="note" style="margin-bottom:10px;">국가별로 도시를 등록해두면, 지출 추가/수정 시 직접 입력하지 않고 목록에서 바로 선택할 수 있어요.</p>
       <div id="cityManagePanel"></div>
-    </div>
-
-    <div class="block">
-      <h4>통화 관리</h4>
+        </div></details>
+        <details class="block"><summary>통화</summary><div class="block-body">
       <div class="chiprow" id="currencyChips"></div>
       <div class="addchip">
         <input type="text" id="newCurrencyInput" placeholder="새 통화 코드 (예: USD)">
         <button id="addCurrencyBtn">추가</button>
       </div>
       <p class="note" style="margin-top:8px;">KRW는 원화 그대로, 그 외 통화는 지출 추가 시 환율을 입력하면 자동으로 원화 환산됩니다.</p>
-    </div>
-
-    <div class="block">
-      <h4>환율 관리</h4>
-      <p class="note" style="margin-bottom:10px;">여기서 저장해두면 해당 통화로 지출을 추가하거나 카드승인 문자를 인식할 때 환율이 자동으로 채워집니다. "자동 조회"는 인터넷에서 최근 환율을 가져와 칸에 채워주기만 합니다 — 실제 카드 승인 환율과 다를 수 있으니 확인 후 저장해주세요.</p>
-      <div id="fxRatePanel"></div>
-    </div>
-
-    <div class="block">
-      <h4>저장공간 사용량</h4>
-      <div class="storagebar"><div class="storagebar-fill" id="storageBarFill" style="width:0%;"></div></div>
-      <p class="note" id="storageNote" style="margin-top:6px;"></p>
-      <p class="note">영수증 사진은 기기의 사진 전용 저장소(IndexedDB)에 따로 보관되어, 사진이 많아져도 지출 데이터 저장공간을 차지하지 않습니다. 사진이 많아지면 공간이 부족해질 수 있으니, 아래 "내보내기"로 주기적으로 백업해두는 것을 권장합니다.</p>
-    </div>
-
-    <div class="block">
-      <h4>데이터 백업 / 복원 (파일)</h4>
-      <p class="note">브라우저 저장공간이 초기화되어도 데이터를 잃지 않도록, 주기적으로 내보내기 파일을 보관해두는 것을 권장합니다.</p>
-      <div class="syncbtns">
-        <button id="drawerExportBtn">⬇ 내보내기</button>
-        <button id="drawerImportBtn">⬆ 가져오기</button>
+        </div></details>
       </div>
-    </div>
-
-    <div class="block">
-      <h4>Google Drive 자동 백업</h4>
+      <div class="ux-card">
+        <div class="ux-h">자동·백업</div>
+        <details class="block" id="setCardSms"><summary>해외 카드 문자 자동 등록</summary><div class="block-body">
+      <p class="note" style="margin-bottom:8px;">여행 기간에 온 해외 카드 승인 문자를 앱을 열 때 가져와 지출로 넣어요. 확실하지 않은 것은 오늘 화면 "확인할 해외 결제"에서 물어봐요.</p>
+      <p class="note" id="cardSmsStatus" style="margin-bottom:8px;"></p>
+      <div class="syncbtns"><button id="cardSmsFetchBtn" type="button">지금 가져오기</button></div>
+      <details style="margin-top:8px;"><summary class="note">연결 직접 입력(마이라이프 연결을 못 쓸 때만)</summary>
+        <input type="url" id="cardSmsUrl" class="cs-input" placeholder="머니트레일 서버 주소 https://…">
+        <input type="password" id="cardSmsKey" class="cs-input" placeholder="요약 연결 키" autocomplete="off">
+        <div class="syncbtns"><button id="cardSmsSaveBtn" type="button">연결 저장</button></div>
+      </details>
+        </div></details>
+        <details class="block" id="setDrive"><summary>Google Drive 자동 백업</summary><div class="block-body">
       <input type="url" id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
       <span class="note" id="driveUrlNote" style="display:block; margin-top:4px;"></span>
       <div class="syncbtns">
-        <button class="primary" id="drawerBackupNow">☁ 지금 백업</button>
-        <button id="drawerRestoreFromDrive">⬇ Drive에서 복원</button>
+        <button class="primary" id="drawerBackupNow">지금 백업</button>
+        <button id="drawerRestoreFromDrive">Drive에서 복원</button>
       </div>
       <label class="checkrow"><input type="checkbox" id="autoBackupToggle">변경할 때마다 자동으로 백업</label>
       <label class="checkrow"><input type="checkbox" id="periodicBackupToggle">주기적으로 자동 백업 (앱을 열어둔 동안)</label>
@@ -952,53 +958,45 @@
       </select>
       <p class="note" id="lastBackupTime" style="margin-top:8px;"></p>
       <p class="note" id="backupStateNote" style="margin-top:4px;"></p>
-      <div class="syncbtns" id="backupRetryRow" style="display:none;"><button id="backupRetryBtn">↻ 다시 시도</button></div>
+      <div class="syncbtns" id="backupRetryRow" style="display:none;"><button id="backupRetryBtn">다시 시도</button></div>
       <p class="note" id="serverVersionNote" style="margin-top:4px;"></p>
       <p class="note" style="margin-top:6px;">URL은 Apps Script를 웹 앱으로 배포하면 발급됩니다. 영수증 사진을 포함한 전체 데이터가 Google Drive에 JSON 파일로 저장되며, 최근 5개 이력도 함께 보관됩니다.</p>
-    </div>
-
-    <div class="block">
-      <h4>해외 카드 문자 자동 등록</h4>
-      <p class="note" style="margin-bottom:8px;">여행 기간에 온 해외 카드 승인 문자를 앱을 열 때 가져와 지출로 넣어요. 확실하지 않은 것은 "새 해외 결제" 카드에서 물어봐요.</p>
-      <p class="note" id="cardSmsStatus" style="margin-bottom:8px;"></p>
-      <div class="syncbtns"><button id="cardSmsFetchBtn" type="button">지금 가져오기</button></div>
-      <details style="margin-top:8px;"><summary class="note">연결 직접 입력(마이라이프 연결을 못 쓸 때만)</summary>
-        <input type="url" id="cardSmsUrl" class="cs-input" placeholder="머니트레일 서버 주소 https://…">
-        <input type="password" id="cardSmsKey" class="cs-input" placeholder="요약 연결 키" autocomplete="off">
-        <div class="syncbtns"><button id="cardSmsSaveBtn" type="button">연결 저장</button></div>
-      </details>
-    </div>
-
-    <div class="block">
-      <h4>여행 삭제</h4>
-      <p class="note">현재 선택된 여행과 그 안의 모든 지출 내역이 삭제됩니다. 삭제 후 30일 동안은 아래 "삭제 보관함"에서 복구할 수 있습니다.</p>
-      <button class="toolbtn warn-btn" id="deleteTripBtn" style="width:100%; justify-content:center; border-color:var(--warn); color:var(--warn);">이 여행 삭제</button>
-    </div>
-
-    <div class="block">
-      <h4>삭제 보관함</h4>
-      <p class="note" style="margin-bottom:8px;">앱에서 지운 지출·여행을 30일 동안 보관합니다. "복구"를 누르면 원래 자리로 돌아옵니다.</p>
-      <div id="trashList"></div>
-    </div>
-
-    <div class="block">
-      <h4>복원 전 자동 보관본</h4>
+        </div></details>
+        <details class="block"><summary>파일 백업·복원</summary><div class="block-body">
+      <p class="note">브라우저 저장공간이 초기화되어도 데이터를 잃지 않도록, 주기적으로 내보내기 파일을 보관해두는 것을 권장합니다.</p>
+      <div class="syncbtns">
+        <button id="drawerExportBtn">내보내기</button>
+        <button id="drawerImportBtn">가져오기</button>
+      </div>
+        </div></details>
+        <details class="block"><summary>복원 전 자동 보관본</summary><div class="block-body">
       <p class="note" style="margin-bottom:8px;">"Drive에서 복원"이나 "가져오기"로 덮어쓰기 직전의 데이터를 이 기기에 최근 3개까지 보관합니다.</p>
       <div id="snapList"></div>
-    </div>
-
-    <div class="block">
-      <h4>오류 기록</h4>
+        </div></details>
+      </div>
+      <div class="ux-card">
+        <div class="ux-h">앱</div>
+        <details class="block" id="setTrash"><summary>삭제 보관함(30일)</summary><div class="block-body">
+      <p class="note" style="margin-bottom:8px;">앱에서 지운 지출·여행을 30일 동안 보관합니다. "복구"를 누르면 원래 자리로 돌아옵니다.</p>
+      <div id="trashList"></div>
+        </div></details>
+        <details class="block"><summary>저장공간</summary><div class="block-body">
+      <div class="storagebar"><div class="storagebar-fill" id="storageBarFill" style="width:0%;"></div></div>
+      <p class="note" id="storageNote" style="margin-top:6px;"></p>
+      <p class="note">영수증 사진은 기기의 사진 전용 저장소(IndexedDB)에 따로 보관되어, 사진이 많아져도 지출 데이터 저장공간을 차지하지 않습니다. 사진이 많아지면 공간이 부족해질 수 있으니, 정산 › 내보내기의 "백업 파일 저장"으로 주기적으로 백업해두는 것을 권장합니다.</p>
+        </div></details>
+        <details class="block"><summary>오류 기록</summary><div class="block-body">
       <p class="note" style="margin-bottom:8px;">화면이 멈추거나 버튼이 안 먹을 때 원인이 여기에 남습니다. 문의할 때 "복사"해서 붙여 주세요.</p>
       <div class="note" id="errLogList" style="max-height:160px; overflow:auto;"></div>
-      <div class="syncbtns"><button id="errLogCopyBtn">📋 복사</button><button id="errLogClearBtn">지우기</button></div>
-    </div>
-
-    <div class="block">
-      <h4>앱 정보 · 수정 이력</h4>
+      <div class="syncbtns"><button id="errLogCopyBtn">복사</button><button id="errLogClearBtn">지우기</button></div>
+        </div></details>
+        <details class="block"><summary>앱 정보·수정 이력</summary><div class="block-body">
       <p class="note" id="appBuildInfo" style="margin-bottom:10px;"></p>
       <p class="note" style="margin-bottom:8px;">지금 보고 있는 화면이 최신 수정사항을 포함하는지 여기서 확인할 수 있습니다. 여기 날짜가 최근 요청한 수정보다 오래됐다면, 전달받은 최신 파일로 아직 교체·재설치가 안 된 것입니다(특히 PWA로 설치해 썼다면 캐시 때문에 새로고침만으로는 안 바뀔 수 있어요 — 파일을 다시 받아 덮어쓰고 앱을 완전히 종료 후 재실행해주세요).</p>
       <div id="changelogList"></div>
+        </div></details>
+        <button type="button" class="toolbtn" id="installBtn" style="display:none; margin-top:8px;">앱 설치</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1027,8 +1025,8 @@
   <button class="closebtn" id="highlightClose">✕</button>
   <h3 style="margin:0 0 12px; font-size:15px;">여행 하이라이트 · <span id="highlightTripLabel"></span></h3>
   <div class="highlight-tabs" id="highlightTabs">
-    <button type="button" class="highlight-tab active" id="highlightTabDay" data-view="day">📅 Day별</button>
-    <button type="button" class="highlight-tab" id="highlightTabPlace" data-view="place">📍 장소별</button>
+    <button type="button" class="highlight-tab active" id="highlightTabDay" data-view="day">날짜별</button>
+    <button type="button" class="highlight-tab" id="highlightTabPlace" data-view="place">장소별</button>
   </div>
   <div id="highlightBody"></div>
 </div>
@@ -1106,14 +1104,14 @@
   const STORAGE_KEY = "travel_budget_app_v1";
   const THEME_KEY = "travel_budget_theme_v1";
   const DAY_COLLAPSE_KEY = "travel_budget_daycollapse_v1"; // { [dateStr]: 'open'|'closed' } - 기기별 UI 상태, data 백업에는 포함하지 않음
-  const PANELS_COLLAPSED_KEY = "travel_budget_panelscollapsed_v1"; // 'open'|'closed'
 
   const DEFAULT_CATEGORIES = ["식사","숙소","교통","기타"];
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2026-12-24-a';
+  const APP_BUILD = '2026-12-27-a';
   const CHANGELOG = [
+    { date: '2026-12-27', note: '화면을 새로 짰어요(저장 형식·원화 환산·백업·카드 문자 규칙은 그대로). ① 메뉴 4개(오늘·내역·여행길·정산)와 가운데 지출 추가, 머니트레일과 같은 색·카드·선 아이콘, 접는 폰의 접은·펼친 화면에 맞춘 배치 ② 지출 추가는 금액 먼저: 현지 통화로 시작하고 숫자판·카테고리·저장이면 끝(항목 이름을 비우면 카테고리 이름, 날짜·시각은 현지 시간) ③ 정산의 하루 예산 막대, 여행길의 여행 다시보기, 통계 막대를 누르면 그 지출만 보기. 저장·삭제 직후 되돌리기 추가. "날짜 최신순" 정렬이 오래된 순으로 나오던 것도 고침.' },
     { date: '2026-12-24', note: '저장 기록이 없는 새 기기·브라우저에서 처음 열 때 화면 오류가 나던 것을 고침.' },
     { date: '2026-12-23', note: '출발 전에도 설정 > "지금 가져오기"로 카드 문자 서버 연결을 확인할 수 있게 함.' },
     { date: '2026-12-23', note: '해외 카드 문자 자동 등록(머니트레일 서버 2026-12-23c와 짝) — 여행 기간의 해외 승인 문자를 앱을 열 때 가져와 지출로 등록(되돌리기 가능). 불확실하거나 구독·중복·취소인 것은 총 지출 아래 "새 해외 결제" 카드에서 확인. 설정에 "해외 카드 문자 자동 등록" 추가.' },
@@ -1172,7 +1170,7 @@
     "이스라엘":"🇮🇱","요르단":"🇯🇴","피지":"🇫🇯"
   };
   function countryFlag(name){
-    return COUNTRY_FLAGS[name] || '🌍';
+    return COUNTRY_FLAGS[name] || '';
   }
 
   // ---------- 국가별 시차(표준시 기준 UTC 오프셋, 시간 단위) ----------
@@ -1688,6 +1686,7 @@
     updateFxPreview();
   }
   function updateFxPreview(){
+    syncAddForm();
     const cur = el('newCurrency').value;
     const amt = Number(el('newAmount').value) || 0;
     const rate = Number(el('newFxRate').value) || 0;
@@ -1741,15 +1740,12 @@
   // 상세 필터(카테고리/국가 복수선택 + 금액범위) 칩 렌더
   function renderFilterChips(){
     el('filterCategoryChips').innerHTML = data.categories.map(c => {
-      const color = tagColor(data.categories, c);
-      const sel = filterCategories.has(c) ? 'selected' : '';
-      return `<span class="chip ${sel}" style="--tagc:${color};" data-filter-cat="${escapeHtml(c)}">${escapeHtml(c)}</span>`;
+      return `<button type="button" class="chip" aria-pressed="${filterCategories.has(c)}" data-filter-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
     }).join('');
     el('filterCountryChips').innerHTML = data.countries.map(c => {
-      const sel = filterCountries.has(c) ? 'selected' : '';
-      return `<span class="chip ${sel}" data-filter-country="${escapeHtml(c)}">${countryFlag(c)} ${escapeHtml(c)}</span>`;
+      return `<button type="button" class="chip" aria-pressed="${filterCountries.has(c)}" data-filter-country="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
     }).join('');
-    const activeCount = filterCategories.size + filterCountries.size + (filterAmountMin!=null?1:0) + (filterAmountMax!=null?1:0);
+    const activeCount = filterCountries.size + (filterAmountMin!=null?1:0) + (filterAmountMax!=null?1:0);
     const badge = el('filterBadge');
     const toggleBtn = el('advFilterToggle');
     if(activeCount > 0){ badge.style.display=''; badge.textContent = activeCount; toggleBtn.classList.add('active'); }
@@ -1796,19 +1792,19 @@
     el('categoryChips').innerHTML = data.categories.map(c => {
       const inUse = usedCats.has(c);
       const color = tagColor(data.categories, c);
-      return `<span class="chip" style="--tagc:${color};">${escapeHtml(c)}<button data-rename-cat="${escapeHtml(c)}" title="이름 수정">✎</button>${inUse ? '' : ` <button data-remove-cat="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
+      return `<span class="chip" style="--tagc:${color};">${escapeHtml(c)}<button data-rename-cat="${escapeHtml(c)}" title="이름 수정" aria-label="이름 수정">수정</button>${inUse ? '' : ` <button data-remove-cat="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
     }).join('');
 
     const usedCountries = new Set(data.expenses.map(e=>e.country));
     el('countryChips').innerHTML = data.countries.map(c => {
       const inUse = usedCountries.has(c);
-      return `<span class="chip">${countryFlag(c)} ${escapeHtml(c)}<button data-rename-country="${escapeHtml(c)}" title="이름 수정">✎</button>${inUse ? '' : ` <button data-remove-country="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
+      return `<span class="chip">${countryFlag(c)} ${escapeHtml(c)}<button data-rename-country="${escapeHtml(c)}" title="이름 수정" aria-label="이름 수정">수정</button>${inUse ? '' : ` <button data-remove-country="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
     }).join('');
 
     const usedCurrencies = new Set(data.expenses.map(e=>e.currency));
     el('currencyChips').innerHTML = data.currencies.map(c => {
       const inUse = usedCurrencies.has(c) || c === 'KRW';
-      const renameBtn = c === 'KRW' ? '' : `<button data-rename-currency="${escapeHtml(c)}" title="이름 수정">✎</button>`;
+      const renameBtn = c === 'KRW' ? '' : `<button data-rename-currency="${escapeHtml(c)}" title="이름 수정" aria-label="이름 수정">수정</button>`;
       return `<span class="chip">${escapeHtml(c)}${renameBtn}${inUse ? '' : ` <button data-remove-currency="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
     }).join('');
 
@@ -1826,7 +1822,7 @@
       const cities = data.citiesByCountry[country] || [];
       const chipsHtml = cities.map(c => {
         const inUse = usedPairs.has(country + '\u0000' + c);
-        return `<span class="chip">${escapeHtml(c)}<button data-rename-city="${escapeHtml(c)}" data-city-country="${escapeHtml(country)}" title="이름 수정">✎</button>${inUse ? '' : ` <button data-remove-city="${escapeHtml(c)}" data-city-country="${escapeHtml(country)}" title="삭제">✕</button>`}</span>`;
+        return `<span class="chip">${escapeHtml(c)}<button data-rename-city="${escapeHtml(c)}" data-city-country="${escapeHtml(country)}" title="이름 수정" aria-label="이름 수정">수정</button>${inUse ? '' : ` <button data-remove-city="${escapeHtml(c)}" data-city-country="${escapeHtml(country)}" title="삭제">✕</button>`}</span>`;
       }).join('');
       return `<div class="citycountry-block">
         <div class="citycountry-head">${countryFlag(country)} ${escapeHtml(country)}</div>
@@ -1859,14 +1855,14 @@
     const panel = el('fxRatePanel');
     const foreignCurrencies = data.currencies.filter(c => c !== 'KRW');
     if(!foreignCurrencies.length){
-      panel.innerHTML = '<p class="note fxrate-empty">등록된 외화가 없습니다. 위 "통화 관리"에서 추가해보세요.</p>';
+      panel.innerHTML = '<p class="note fxrate-empty">등록된 외화가 없습니다. 설정 › 입력 목록 › 통화에서 추가해보세요.</p>';
       return;
     }
     panel.innerHTML = foreignCurrencies.map(c => `
       <div class="fxrate-row" data-cur="${escapeHtml(c)}">
         <span class="fxrate-label">${escapeHtml(c)}</span>
         <input type="number" step="any" min="0" inputmode="decimal" placeholder="환율 (예: 1750)" value="${data.lastFxRate[c] || ''}">
-        <button data-fetch-fxrate="${escapeHtml(c)}" class="toolbtn" title="최근 환율 자동으로 가져오기">🔄 자동 조회</button>
+        <button data-fetch-fxrate="${escapeHtml(c)}" class="toolbtn" title="최근 환율 자동으로 가져오기">자동 조회</button>
         <button data-save-fxrate="${escapeHtml(c)}">저장</button>
       </div>
     `).join('');
@@ -1913,7 +1909,7 @@
   let filterCountries = new Set();
   let filterAmountMin = null;
   let filterAmountMax = null;
-  let sortOrder = 'date_asc';
+  let sortOrder = 'date_desc';
 
   function filteredExpenses(){
     let list = tripExpenses(data.currentTripId);
@@ -1939,90 +1935,27 @@
     return list;
   }
 
-  // ---------- 그래프 클릭 → 상세 내역 펼치기/필터 이동 ----------
-  let panelDetailOpen = null; // {type:'category'|'country', name:string} | null
-
-  function panelDetailHtml(type, name){
-    const list = tripExpenses(data.currentTripId).filter(e => (type === 'category' ? e.category : e.country) === name);
-    const sorted = list.slice().sort((a,b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-    const total = sorted.reduce((s,e)=>s+e.amountKrw, 0);
-    const rowsHtml = sorted.map(e => {
-      const dlabel = (e.date||'').slice(5).replace('-','/');
-      return `<div class="panel-detail-row">
-        <span class="panel-detail-date tabular">${escapeHtml(dlabel)}</span>
-        <span class="panel-detail-item">${escapeHtml(e.item||'')}</span>
-        <span class="panel-detail-amt tabular">${won(e.amountKrw)}</span>
-      </div>`;
-    }).join('');
-    const label = type === 'category' ? escapeHtml(name) : `${countryFlag(name)} ${escapeHtml(name)}`;
-    return `<div class="panel-detail">
-      <div class="panel-detail-head"><b>${label}</b><span class="tabular">${won(total)} · ${sorted.length}건</span></div>
-      <div class="panel-detail-list">${rowsHtml || '<div class="panel-empty">내역이 없습니다</div>'}</div>
-      <button type="button" class="panel-detail-gotolist" data-goto-filter="${type}" data-goto-name="${escapeHtml(name)}">🔧 지출내역에서 필터로 보기</button>
-    </div>`;
-  }
-
+  // ---------- 통계 막대를 누르면 내역에서 그 지출만 ----------
   function gotoFilteredExpenseList(type, name){
     if(type === 'category'){ filterCategories = new Set([name]); filterCountries = new Set(); }
     else { filterCountries = new Set([name]); filterCategories = new Set(); }
+    filterAmountMin = filterAmountMax = null; el('filterAmountMin').value = el('filterAmountMax').value = '';
+    searchTerm = ''; el('searchInput').value = ''; uxDay = 'all';
     renderFilterChips();
-    renderDayGroups();
-    el('advFilterPanel').style.display = '';
-    el('filterbar').scrollIntoView({ behavior:'smooth', block:'start' });
+    uxGo('list');
   }
 
-  // ---------- 렌더: 카테고리 도넛 ----------
-  function renderCategoryPanel(){
-    const list = tripExpenses(data.currentTripId);
+  // ---------- 렌더: 카테고리·국가 막대 ----------
+  function renderStatBars(boxId, field, attr, label){
     const totals = {};
-    list.forEach(e => { totals[e.category] = (totals[e.category]||0) + e.amountKrw; });
-    const entries = Object.keys(totals).map(k => ({name:k, amt:totals[k]})).sort((a,b)=> b.amt - a.amt);
-    const panel = el('categoryPanel');
-    if(!entries.length){ panel.innerHTML = '<div class="panel-empty">아직 지출 내역이 없습니다</div>'; return; }
-    const total = entries.reduce((s,e)=>s+e.amt,0);
-    let acc = 0;
-    const stops = entries.map(e => {
-      const color = tagColor(data.categories, e.name);
-      const start = (acc/total*100);
-      acc += e.amt;
-      const end = (acc/total*100);
-      return `${color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
-    }).join(', ');
-    const legend = entries.map(e => {
-      const color = tagColor(data.categories, e.name);
-      const pct = (e.amt/total*100).toFixed(1);
-      const active = (panelDetailOpen && panelDetailOpen.type === 'category' && panelDetailOpen.name === e.name) ? ' active' : '';
-      return `<div class="legend-row clickable${active}" data-panel-cat="${escapeHtml(e.name)}"><span class="legend-dot" style="background:${color};"></span><span class="legend-name">${escapeHtml(e.name)}</span><span class="legend-pct tabular">${pct}%</span></div>`;
-    }).join('');
-    const detail = (panelDetailOpen && panelDetailOpen.type === 'category' && totals[panelDetailOpen.name] != null) ? panelDetailHtml('category', panelDetailOpen.name) : '';
-    panel.innerHTML = `
-      <div class="donut-row">
-        <div class="donut" style="background:conic-gradient(${stops});"></div>
-        <div class="legend">${legend}</div>
-      </div>${detail}`;
+    tripExpenses(data.currentTripId).forEach(e => { totals[e[field]] = (totals[e[field]]||0) + e.amountKrw; });
+    const entries = Object.entries(totals).sort((a,b) => b[1] - a[1]);
+    const sum = entries.reduce((s,e) => s + e[1], 0) || 1;
+    el(boxId).innerHTML = entries.map(([name, amt]) => `<button type="button" class="ux-bar" ${attr}="${escapeHtml(name)}"><span>${escapeHtml(label(name))}</span><span class="ux-track"><b style="width:${Math.max(0, amt/sum*100).toFixed(1)}%"></b></span><span>${won(amt)} · ${Math.round(amt/sum*100)}%</span></button>`).join('')
+      || '<div class="panel-empty">아직 지출 내역이 없습니다</div>';
   }
-
-  // ---------- 렌더: 국가 비교 ----------
-  function renderCountryPanel(){
-    const list = tripExpenses(data.currentTripId);
-    const totals = {};
-    list.forEach(e => { totals[e.country] = (totals[e.country]||0) + e.amountKrw; });
-    const entries = Object.keys(totals).map(k => ({name:k, amt:totals[k]})).sort((a,b)=> b.amt - a.amt);
-    const panel = el('countryPanel');
-    if(!entries.length){ panel.innerHTML = '<div class="panel-empty">아직 지출 내역이 없습니다</div>'; return; }
-    const max = entries[0].amt;
-    const bars = entries.map(e => {
-      const color = tagColor(data.countries, e.name);
-      const active = (panelDetailOpen && panelDetailOpen.type === 'country' && panelDetailOpen.name === e.name) ? ' active' : '';
-      return `<div class="cbar-row clickable${active}" data-panel-country="${escapeHtml(e.name)}">
-        <div class="cbar-head"><b>${countryFlag(e.name)} ${escapeHtml(e.name)}</b><span class="tabular">${won(e.amt)}</span></div>
-        <div class="cbar-track"><div class="cbar-fill" style="width:${(e.amt/max*100).toFixed(1)}%; background:${color};"></div></div>
-      </div>`;
-    }).join('');
-    const detail = (panelDetailOpen && panelDetailOpen.type === 'country' && totals[panelDetailOpen.name] != null) ? panelDetailHtml('country', panelDetailOpen.name) : '';
-    panel.innerHTML = bars + detail;
-  }
-
+  function renderCategoryPanel(){ renderStatBars('categoryPanel', 'category', 'data-panel-cat', n => n); }
+  function renderCountryPanel(){ renderStatBars('countryPanel', 'country', 'data-panel-country', n => n); }
 
   // ---------- 일자 라벨 ----------
   function dayInfo(trip, dateStr){
@@ -2030,7 +1963,8 @@
     const start = new Date(trip.startDate + 'T00:00:00');
     const cur = new Date(dateStr + 'T00:00:00');
     const dayNum = Math.round((cur - start) / 86400000) + 1;
-    return { label: `Day ${dayNum}`, isNumbered:true };
+    if(dayNum < 1) return { label: '출발 전', isNumbered:true };
+    return { label: `${dayNum}일째`, isNumbered:true };
   }
 
   function getOrCreateDay(tripId, dateStr){
@@ -2073,7 +2007,7 @@
     el('bulkBar').classList.toggle('show', bulkMode && count > 0);
     el('bulkCount').textContent = `${count}개 선택됨`;
     el('bulkCategorySelect').innerHTML = data.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-    el('bulkModeToggle').textContent = bulkMode ? '✕ 선택 취소' : '☑ 선택';
+    el('bulkModeToggle').textContent = bulkMode ? '선택 취소' : '선택';
     el('bulkModeToggle').classList.toggle('active', bulkMode);
   }
   el('bulkModeToggle').addEventListener('click', () => {
@@ -2112,31 +2046,26 @@
     showToast(`${n}개 항목의 카테고리를 "${newCat}"(으)로 변경했습니다`);
   });
 
-  function rowHtml(e){
-    const catColor = tagColor(data.categories, e.category);
-    const fxHtml = e.currency !== 'KRW' ? `<span class="fx">${Number(e.amountForeign).toLocaleString('ko-KR')} ${e.currency}</span>` : '';
-    const memoHtml = e.memo ? `<div class="memo">📝 ${escapeHtml(e.memo)}</div>` : '';
+  function rowHtml(e, withDate){
+    const fxHtml = e.currency !== 'KRW' ? `<span class="fx">${Number(e.amountForeign).toLocaleString('ko-KR')} ${escapeHtml(curName(e.currency))}</span>` : '';
+    const memoHtml = e.memo ? `<div class="memo">${escapeHtml(e.memo)}</div>` : '';
     const photoHtml = e.receipt ? `<div class="receipt-thumb"><img src="${e.receipt}" data-photo="${e.id}" alt="영수증"></div>` : '';
     // 상호명 표시 우선순위: 직접 입력한 상호명(가장 정확) > 주소/링크에서 자동으로 뽑아낸 이름 > 일반 "지도" 라벨
     const mapPlaceName = e.placeName || placeNameFromAddr(e.placeAddr);
-    const mapLinkHtml = e.placeAddr ? `<a class="map-link" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener">🗺 ${escapeHtml(mapPlaceName || '지도')}</a>` : '';
-    const hasExtra = !!(e.memo || e.receipt || e.placeAddr);
+    const mapLinkHtml = e.placeAddr ? `<a class="map-link" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener">${escapeHtml(mapPlaceName || '지도')}</a>` : '';
+    const extra = [e.receipt ? '사진' : '', e.memo ? '메모' : ''].filter(Boolean).join('·');
     const expanded = expandedRowIds.has(e.id);
     const coords = e.placeAddr ? extractLatLngFromAddr(e.placeAddr) : null;
     const miniMapHtml = coords
-      ? `<div class="mini-map"><button type="button" class="minimap-load-btn" data-mm-lat="${coords.lat}" data-mm-lng="${coords.lng}">🗺 지도 미리보기</button></div>`
+      ? `<div class="mini-map"><button type="button" class="minimap-load-btn" data-mm-lat="${coords.lat}" data-mm-lng="${coords.lng}">지도 미리보기</button></div>`
       : '';
     return `<div class="erow ${expanded ? '' : 'collapsed'}" data-id="${e.id}">
-      <div class="swipe-actions"><button class="swipe-del" data-del="${e.id}">🗑 삭제</button></div>
+      <div class="swipe-actions"><button class="swipe-del" data-del="${e.id}">삭제</button></div>
       <div class="swipe-content">
         <div class="row1 ${bulkMode ? 'rowcheck-on' : ''}" data-toggle="${e.id}">
           ${bulkMode ? `<input type="checkbox" class="erow-check" data-check="${e.id}" ${selectedIds.has(e.id) ? 'checked' : ''}>` : ''}
-          <div class="date">${e.date.slice(5).replace('-','.')}</div>
-          <div class="cat" style="--tagc:${catColor};">${escapeHtml(e.category)}</div>
-          <div class="item">${escapeHtml(e.item)}</div>
-          ${hasExtra ? '<span class="dot-ind"></span>' : ''}
+          <div class="item">${escapeHtml(e.item)}<small>${[withDate ? e.date.slice(5).replace('-','.') : '', e.time, e.category !== e.item ? e.category : '', mapPlaceName !== e.item ? mapPlaceName : '', extra].filter(Boolean).map(escapeHtml).join(' · ')}</small></div>
           <div class="amt tabular">${won(e.amountKrw)}${fxHtml}</div>
-          <span class="chev">▾</span>
         </div>
         <div class="expand">
           <span class="country-badge">${countryFlag(e.country)} ${escapeHtml(e.country)}${e.city?', '+escapeHtml(e.city):''}</span>
@@ -2145,8 +2074,8 @@
           ${memoHtml}
           ${miniMapHtml}
           <div class="rowbtns">
-            <button class="miniicon" data-edit="${e.id}" title="수정">✎ 수정</button>
-            <button class="miniicon" data-del="${e.id}" title="삭제">🗑 삭제</button>
+            <button class="miniicon" data-edit="${e.id}" title="수정">수정</button>
+            <button class="miniicon del" data-del="${e.id}" title="삭제">삭제</button>
           </div>
         </div>
       </div>
@@ -2155,11 +2084,15 @@
 
   function renderDayGroups(){
     const trip = currentTrip();
-    const list = filteredExpenses();
+    const dates = [...new Set(tripExpenses(data.currentTripId).map(e => e.date))].sort().reverse();
+    if(uxDay !== 'all' && !dates.includes(uxDay)) uxDay = 'all';
+    el('uxDayChips').innerHTML = dates.length ? ['all', ...dates].map(d => { const i = d === 'all' ? null : dayInfo(trip, d); return `<button type="button" data-day-chip="${d}" aria-pressed="${uxDay === d}">${!i ? '전체' : i.isNumbered && i.label !== '출발 전' ? i.label : d.slice(5).replace('-','.')}</button>`; }).join('') : '';
+    const list = filteredExpenses().filter(e => uxDay === 'all' || e.date === uxDay);
+    el('tripLabel').textContent = `${list.length}건 · ${won(list.reduce((s,e) => s + e.amountKrw, 0))}`;
     const fullList = tripExpenses(data.currentTripId);
     if(!fullList.length){
       el('emptyState').style.display = 'block';
-      el('emptyState').textContent = '아직 지출 내역이 없습니다. 아래에서 추가해보세요.';
+      el('emptyState').textContent = "아직 지출이 없어요. '지출 추가'를 눌러 보세요.";
       el('dayGroups').innerHTML = '';
       return;
     }
@@ -2177,7 +2110,6 @@
       if(!groups[e.date]){ groups[e.date] = []; order.push(e.date); }
       groups[e.date].push(e);
     });
-    if(sortOrder === 'date_desc') order.reverse();
 
     // 실제 달력 날짜 기준으로 가장 최근 2일만 기본으로 펼쳐두고, 지나간 날은 기본 접힘 처리한다.
     const recentDates = new Set(Object.keys(groups).sort((a,b)=> b.localeCompare(a)).slice(0,2));
@@ -2190,17 +2122,16 @@
       const day = data.itineraryDays.find(d => d.tripId === trip.id && d.date === dateStr);
       const note = day ? (day.note || '') : '';
       const sortedItems = sortDayItemsChronologically(items);
-      const collapsed = isDayCollapsed(dateStr, recentDates.has(dateStr));
-      return `<div class="daygroup" data-day="${dateStr}">
-        <div class="daygroup-head" data-day-toggle="${dateStr}" data-collapsed="${collapsed}">
-          <span class="dtitle"><span class="daygroup-chevron">${collapsed ? '▸' : '▾'}</span>${dateLabel}</span>
+      const one = uxDay !== 'all';   // 날짜를 고르면 그날의 요약·다닌 곳·메모까지 보여 준다
+      const collapsed = !one && isDayCollapsed(dateStr, recentDates.has(dateStr));
+      return `<div class="daygroup${one ? ' one' : ''}" data-day="${dateStr}">
+        <div class="daygroup-head" ${one ? '' : `data-day-toggle="${dateStr}"`} data-collapsed="${collapsed}">
+          <span class="dtitle">${one ? '' : `<span class="daygroup-chevron">${collapsed ? '▸' : '▾'}</span>`}${dateLabel}</span>
           <span class="dtotal tabular">${collapsed ? `<span class="daygroup-count">${items.length}건</span>` : ''}${won(dayTotal)}</span>
         </div>
         <div class="daygroup-body"${collapsed ? ' style="display:none;"' : ''}>
-          ${sortedItems.map(rowHtml).join('')}
-          ${dayStatsHtml(items)}
-          ${dayRouteHtml(dateStr, sortedItems)}
-          ${dayNoteHtml(dateStr, note)}
+          <div>${sortedItems.map(e => rowHtml(e)).join('')}</div>
+          ${one ? `<div class="day-extra">${dayStatsHtml(items)}${dayRouteHtml(dateStr, sortedItems)}${dayNoteHtml(dateStr, note)}</div>` : ''}
         </div>
       </div>`;
     }).join('');
@@ -2237,25 +2168,25 @@
     const expanded = expandedRouteDays.has(dateStr);
     const rows = places.map((e, i) => {
       const name = e.placeName || placeNameFromAddr(e.placeAddr) || e.item;
-      const link = e.placeAddr ? `<a class="route-map-link" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🗺</a>` : '';
+      const link = e.placeAddr ? `<a class="route-map-link" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">지도</a>` : '';
       const timeLabel = e.time ? `<span class="route-time">${escapeHtml(e.time)}</span>` : '';
       return `<div class="route-item"><span class="route-num">${i+1}</span>${timeLabel}<span class="route-name">${escapeHtml(name)}</span>${link}</div>`;
     }).join('');
     const routeUrl = buildDayRouteUrl(places);
     const routeLinkHtml = routeUrl
-      ? `<a class="miniicon route-full-link" href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🧭 오늘 동선 전체보기</a>`
+      ? `<a class="miniicon route-full-link" href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글 지도로 동선 보기</a>`
       : '';
     return `<div class="day-route-wrap">
       <div class="day-route-head">
-        <button class="miniicon route-toggle-btn" data-route-toggle="${dateStr}">🗺 오늘 다닌 곳 ${places.length}곳 ${expanded ? '▲' : '▼'}</button>
+        <button class="miniicon route-toggle-btn" data-route-toggle="${dateStr}">다닌 곳 ${places.length}곳 ${expanded ? '▲' : '▼'}</button>
         ${routeLinkHtml}
       </div>
       ${expanded ? `<div class="day-route-list">${rows}</div>` : ''}
     </div>`;
   }
 
-  // 메모칸: 평소엔 저장된 내용을 미리보기로 보여주고 ✎ 수정 아이콘으로 편집모드 전환,
-  // 편집모드에선 💾 저장/✕ 취소 아이콘이 붙는다. 입력하는 동안 글이 길어지면 textarea 높이도 같이 늘어난다.
+  // 메모칸: 평소엔 저장된 내용을 미리보기로 보여주고 수정 아이콘으로 편집모드 전환,
+  // 편집모드에선 저장/✕ 취소 아이콘이 붙는다. 입력하는 동안 글이 길어지면 textarea 높이도 같이 늘어난다.
   function dayNoteHtml(dateStr, note){
     const editing = editingNoteDays.has(dateStr);
     if(!editing){
@@ -2264,20 +2195,20 @@
         : `<div class="day-note-preview day-note-empty" data-note-preview="${dateStr}">이 날의 기억, 느낀점 등을 자유롭게 적어보세요</div>`;
       return `<div class="day-note-wrap">
         <div class="day-note-head">
-          <label class="itin-add-label">✏️ 메모</label>
-          <button class="miniicon note-edit-btn" data-note-edit="${dateStr}" title="메모 수정">✎ 수정</button>
+          <label class="itin-add-label">메모</label>
+          <button class="miniicon note-edit-btn" data-note-edit="${dateStr}" title="메모 수정">수정</button>
         </div>
         ${preview}
       </div>`;
     }
     return `<div class="day-note-wrap">
       <div class="day-note-head">
-        <label class="itin-add-label">✏️ 메모</label>
+        <label class="itin-add-label">메모</label>
       </div>
       <textarea class="day-note" data-note-day="${dateStr}" placeholder="이 날의 기억, 느낀점 등을 자유롭게 적어보세요">${escapeHtml(note)}</textarea>
       <div class="rowbtns day-note-btns">
-        <button class="miniicon save-btn" data-note-save="${dateStr}" title="저장">💾 저장</button>
-        <button class="miniicon cancel-btn" data-note-cancel="${dateStr}" title="취소">✕ 취소</button>
+        <button class="miniicon save-btn" data-note-save="${dateStr}" title="저장">저장</button>
+        <button class="miniicon cancel-btn" data-note-cancel="${dateStr}" title="취소">취소</button>
       </div>
     </div>`;
   }
@@ -2299,7 +2230,7 @@
       const pct = Math.min(100, (mb/limitMb*100));
       el('storageBarFill').style.width = pct.toFixed(1) + '%';
       el('storageNote').textContent = `지출 데이터 약 ${mb.toFixed(2)}MB 사용 중 (한도 약 5MB, 브라우저별로 달라 참고용)`;
-      if(pct >= 80) el('storageNote').textContent += ' · ⚠ 거의 가득 찼어요. 내보내기로 백업한 뒤 오래된 여행을 정리해 주세요.';
+      if(pct >= 80) el('storageNote').textContent += ' · 거의 가득 찼어요. 내보내기로 백업한 뒤 오래된 여행을 정리해 주세요.';
       if(navigator.storage && navigator.storage.estimate){
         navigator.storage.estimate().then(s => { if(s && s.usage != null){ const n = el('storageNote'); if(n) n.textContent += ` · 사진 포함 기기 전체 약 ${(s.usage/1048576).toFixed(1)}MB`; } }).catch(()=>{});
       }
@@ -2331,7 +2262,8 @@
     el('prevTrip').disabled = idx <= 0;
     el('nextTrip').disabled = idx >= data.trips.length - 1;
     const trip = currentTrip();
-    el('tripDateRange').textContent = (trip.startDate && trip.endDate) ? `${trip.startDate} ~ ${trip.endDate}` : '여행 기간 미설정 (설정에서 입력)';
+    const md = s => `${Number(s.slice(5,7))}.${Number(s.slice(8,10))}`, c = tripBudget(trip).c;
+    el('tripDateRange').textContent = c.phase === 'nodate' ? '날짜 없음' : `${md(trip.startDate)}~${md(trip.endDate)}${c.phase === 'during' ? ` · ${c.dayNo}일째` : ''}`;
   }
 
   function renderTripList(){
@@ -2363,33 +2295,13 @@
     const trip = currentTrip();
     const list = tripExpenses(trip.id);
     const spent = list.reduce((s,e)=>s+e.amountKrw,0);
-
-    let dayCount = '';
-    if(trip.startDate && trip.endDate){
-      const s = new Date(trip.startDate+'T00:00:00'), e2 = new Date(trip.endDate+'T00:00:00');
-      const total = Math.round((e2-s)/86400000) + 1;
-      dayCount = ` · ${total}일 여행`;
-    }
-    el('tripLabel').textContent = `${trip.name} · ${list.length}건${dayCount}`;
-    el('spentView').textContent = won(spent);
-
     const catTotals = {};
     list.forEach(e => { catTotals[e.category] = (catTotals[e.category]||0) + e.amountKrw; });
     const topCat = Object.entries(catTotals).sort((a,b)=>b[1]-a[1])[0];
-    const topCatHtml = topCat ? ` · 최다 <b>${escapeHtml(topCat[0])} ${Math.round(topCat[1]/(spent||1)*100)}%</b>` : '';
-    // 2026-11-15 추가(제안서 14번): 예산이 설정된 여행이면 지출 건수 대신 예산 대비 남은 금액을 보여준다(둘 다 공간이 좁아 하나만 표시).
-    if(trip.budget && trip.budget > 0){
-      const remain = trip.budget - spent;
-      const pct = Math.min(999, Math.round(spent / trip.budget * 100));
-      const remainHtml = remain >= 0
-        ? `예산 ${won(trip.budget)} 중 <b>${won(remain)}</b> 남음(${pct}% 사용)`
-        : `예산 ${won(trip.budget)} 초과 <b style="color:var(--warn);">${won(-remain)}</b>`;
-      el('heroSubLine').innerHTML = `${remainHtml}${dayCount}${topCatHtml}`;
-    } else {
-      el('heroSubLine').innerHTML = `<b>${list.length}건</b>${dayCount}${topCatHtml}`;
-    }
+    el('heroSubLine').textContent = [trip.budget > 0 ? `예산 ${won(trip.budget)}의 ${Math.min(999, Math.round(spent / trip.budget * 100))}%` : '', `${list.length}건`, topCat ? `최다 ${topCat[0]} ${Math.round(topCat[1]/(spent||1)*100)}%` : ''].filter(Boolean).join(' · ');
 
-    el('newDate').value = (trip.startDate && todayStr() < trip.startDate) ? trip.startDate : (trip.startDate && todayStr() > trip.endDate ? trip.endDate : todayStr());
+    // 지출 추가 창에서 입력하는 중이면(펼친 화면은 목록과 나란히 열림) 적던 날짜를 그대로 둔다
+    if(!el('addExpenseModal').classList.contains('show')) el('newDate').value = (trip.startDate && todayStr() < trip.startDate) ? trip.startDate : (trip.startDate && todayStr() > trip.endDate ? trip.endDate : todayStr());
 
     el('tripNameInput').value = trip.name;
     el('tripStartInput').value = trip.startDate || '';
@@ -2398,35 +2310,40 @@
 
     renderCategoryPanel();
     renderCountryPanel();
-    renderPanelsToggle();
     renderDayGroups();
+    renderToday();
+    renderBudget();
     renderBulkBar();
-    if(el('recapTabPanel').style.display !== 'none') renderRecap();
+    syncAddForm();
+    if(uxView === 'road') renderRecap();
   }
 
   // ---------- 토스트 ----------
   let toastTimer;
-  function showToast(msg){
+  function showToast(msg, undo){
     const t = el('toast');
-    t.textContent = msg;
+    t.innerHTML = '<span></span>';
+    t.firstChild.textContent = msg;
+    t.classList.toggle('undo', !!undo);
+    if(undo){ const b = document.createElement('button'); b.type = 'button'; b.textContent = '되돌리기'; b.addEventListener('click', () => { t.classList.remove('show'); undo(); }); t.appendChild(b); }
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(()=> t.classList.remove('show'), 2400);
+    toastTimer = setTimeout(()=> t.classList.remove('show'), undo ? 5000 : 2400);
   }
 
   // ---------- 트립 이동/추가/삭제 ----------
-  el('tripPick').addEventListener('change', e => { data.currentTripId = e.target.value; render(); });
+  el('tripPick').addEventListener('change', e => { data.currentTripId = e.target.value; uxDay = 'all'; render(); });
   el('prevTrip').addEventListener('click', () => {
     const idx = data.trips.findIndex(t=>t.id===data.currentTripId);
-    if(idx > 0){ data.currentTripId = data.trips[idx-1].id; render(); }
+    if(idx > 0){ data.currentTripId = data.trips[idx-1].id; uxDay = 'all'; render(); }
   });
   el('nextTrip').addEventListener('click', () => {
     const idx = data.trips.findIndex(t=>t.id===data.currentTripId);
-    if(idx < data.trips.length-1){ data.currentTripId = data.trips[idx+1].id; render(); }
+    if(idx < data.trips.length-1){ data.currentTripId = data.trips[idx+1].id; uxDay = 'all'; render(); }
   });
   el('tripList').addEventListener('click', e => {
     const id = e.target.dataset.gotoTrip;
-    if(id){ data.currentTripId = id; render(); closeDrawer(); }
+    if(id){ data.currentTripId = id; uxDay = 'all'; render(); closeDrawer(); }
   });
   el('addTripBtn').addEventListener('click', () => {
     const name = el('newTripName').value.trim();
@@ -2490,25 +2407,8 @@
     renderFilterChips();
     renderDayGroups();
   });
-  // 요약 패널(카테고리 도넛/국가 비교 그래프) 클릭 → 상세 금액 펼치기, 펼친 상태에서 다시 누르면 접힘
-  el('categoryPanel').addEventListener('click', e => {
-    const goto = e.target.closest('[data-goto-filter]');
-    if(goto){ gotoFilteredExpenseList(goto.dataset.gotoFilter, goto.dataset.gotoName); return; }
-    const row = e.target.closest('[data-panel-cat]');
-    if(!row) return;
-    const name = row.dataset.panelCat;
-    panelDetailOpen = (panelDetailOpen && panelDetailOpen.type === 'category' && panelDetailOpen.name === name) ? null : { type:'category', name };
-    renderCategoryPanel();
-  });
-  el('countryPanel').addEventListener('click', e => {
-    const goto = e.target.closest('[data-goto-filter]');
-    if(goto){ gotoFilteredExpenseList(goto.dataset.gotoFilter, goto.dataset.gotoName); return; }
-    const row = e.target.closest('[data-panel-country]');
-    if(!row) return;
-    const name = row.dataset.panelCountry;
-    panelDetailOpen = (panelDetailOpen && panelDetailOpen.type === 'country' && panelDetailOpen.name === name) ? null : { type:'country', name };
-    renderCountryPanel();
-  });
+  el('categoryPanel').addEventListener('click', e => { const b = e.target.closest('[data-panel-cat]'); if(b) gotoFilteredExpenseList('category', b.dataset.panelCat); });
+  el('countryPanel').addEventListener('click', e => { const b = e.target.closest('[data-panel-country]'); if(b) gotoFilteredExpenseList('country', b.dataset.panelCountry); });
   el('filterAmountMin').addEventListener('input', e => {
     filterAmountMin = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
     renderFilterChips();
@@ -2630,6 +2530,7 @@
 
     // 카드승인 문자/캡처의 날짜·시각은 한국시간 기준이므로, 국가가 선택되어 있으면(또는 이후 선택하면)
     // 현지시각으로 자동 환산되도록 표시해둔다.
+    if(parsed.time) addAuto = null;
     pendingKstDateTime = (parsed.date && parsed.time) ? { date: parsed.date, time: parsed.time } : null;
     const tzResult = applyTimezoneConversion(true);
 
@@ -2658,8 +2559,8 @@
     if(parsed.foreignAmount && parsed.currency) parts.push(`${parsed.foreignAmount} ${parsed.currency}`);
     else if(parsed.krwAmount) parts.push(won(parsed.krwAmount));
     let summary = parts.join(' · ');
-    if(tzResult) summary += ` (🌍 ${tzResult.country} 현지시간 기준으로 변환됨)`;
-    else if(pendingKstDateTime) summary += ` (🇰🇷 아직 한국시간 — 국가를 선택하면 현지시간으로 바뀝니다)`;
+    if(tzResult) summary += ` (${tzResult.country} 현지시간 기준으로 변환됨)`;
+    else if(pendingKstDateTime) summary += ` (아직 한국시간 — 국가를 선택하면 현지시간으로 바뀝니다)`;
     return summary;
   }
 
@@ -2674,7 +2575,7 @@
       return;
     }
     const summary = applyParsedFieldsToForm(parsed);
-    note.textContent = `✓ 인식됨: ${summary} — 확인 후 "+ 추가"를 눌러주세요`;
+    note.textContent = `인식됨: ${summary} — 확인하고 저장을 눌러 주세요`;
     note.classList.remove('warn');
   }
   let smsParseTimer = null;
@@ -2838,7 +2739,7 @@
     const btn = el('photoRecognizeBtn');
     btn.disabled = true;
     const originalLabel = btn.textContent;
-    btn.textContent = '🔎 인식 중... (사진 방향 자동 확인, 5~10초 소요)';
+    btn.textContent = '사진 읽는 중(5~10초)';
     note.textContent = '';
     note.classList.remove('warn');
     try{
@@ -2864,7 +2765,7 @@
       el('newReceiptBtn').title = pendingReceiptDataUrl ? '영수증 사진 첨부됨 (탭하여 변경)' : '영수증 사진 추가';
       el('newReceiptBtn').classList.toggle('has-photo', !!pendingReceiptDataUrl);
 
-      note.textContent = `✓ 인식됨: ${summary || '항목 확인 필요'} — 확인 후 "+ 추가"를 눌러주세요`;
+      note.textContent = `인식됨: ${summary || '항목 확인 필요'} — 확인하고 저장을 눌러 주세요`;
       note.classList.remove('warn');
     }catch(err){
       note.textContent = '사진 인식에 실패했어요. 네트워크를 확인하거나 직접 입력해주세요.';
@@ -2890,7 +2791,7 @@
     const currency = el('newCurrency').value;
     const amount = Number(el('newAmount').value);
     const fxRate = Number(el('newFxRate').value);
-    const item = el('newItem').value.trim();
+    const item = el('newItem').value.trim() || category;   // 비우면 카테고리 이름
     const memo = el('newMemo').value.trim();
     const placeAddr = el('newPlaceAddr').value.trim();
     const placeName = el('newPlaceName').value.trim();
@@ -2900,8 +2801,7 @@
     if(!date){ showToast('날짜를 선택해주세요'); return; }
     if(category === '__addnew__'){ showToast('카테고리를 선택해주세요'); return; }
     if(country === '__addnew__'){ showToast('국가를 선택해주세요'); return; }
-    if(!item){ showToast('지출 항목을 입력해주세요'); return; }
-    if(!amount || amount <= 0){ showToast('금액을 입력해주세요'); return; }
+    if(!amount || amount <= 0){ showToast('금액을 먼저 눌러 주세요'); return; }
     if(currency !== 'KRW' && (!fxRate || fxRate <= 0)){ showToast('환율을 입력해주세요'); return; }
 
     const amountKrw = computeKrw(currency, amount, fxRate);
@@ -2915,8 +2815,8 @@
       currency, amountForeign: currency === 'KRW' ? null : amount,
       amountKrw, item, memo, placeAddr, placeName, time, receipt: pendingReceiptDataUrl
     });
+    const added = data.expenses[data.expenses.length - 1], fromSms = !!pendingSmsId;
     if(pendingSmsId){
-      const added = data.expenses[data.expenses.length - 1];
       added.smsId = pendingSmsId;
       cardFinish(pendingSmsId, 'added', { expenseId: added.id });
       pendingSmsId = null;
@@ -2933,12 +2833,19 @@
     updateFxPreview();
     render();
     closeAddExpenseModal();
-    showToast('지출 내역이 추가되었습니다');
+    showToast(`${item} ${won(amountKrw)} 저장했어요`, fromSms ? null : () => {
+      trashExpenses(data.expenses.filter(x => x.id === added.id));
+      data.expenses = data.expenses.filter(x => x.id !== added.id);
+      saveData(data); render();
+    });
   });
 
   // ---------- 수정/삭제/영수증 보기/펼치기 ----------
   let suppressRowToggle = false;
-  el('dayGroups').addEventListener('click', e => {
+  const ROW_BOXES = [el('dayGroups'), el('todayRows')];   // 같은 지출 줄을 쓰는 두 곳(내역·오늘)
+  const onRows = (type, fn, opt) => ROW_BOXES.forEach(b => b.addEventListener(type, fn, opt));
+  el('uxDayChips').addEventListener('click', e => { const b = e.target.closest('[data-day-chip]'); if(b){ uxDay = b.dataset.dayChip; const x = el('uxDayChips').scrollLeft; renderDayGroups(); el('uxDayChips').scrollLeft = x; } });
+  onRows('click', e => {
     const dayToggleEl = e.target.closest('[data-day-toggle]');
     if(dayToggleEl){
       const dateStr = dayToggleEl.dataset.dayToggle;
@@ -2968,8 +2875,9 @@
         trashExpenses(data.expenses.filter(x=>x.id===delId));
         data.expenses = data.expenses.filter(x=>x.id!==delId);
         expandedRowIds.delete(delId);
+        const kept = data.trash[0].id;
         saveData(data); render();
-        showToast('삭제되었습니다 (설정 > 삭제 보관함에서 복구 가능)');
+        showToast('삭제했어요. 30일 동안 보관돼요', () => restoreTrash(kept));
       }
       return;
     }
@@ -2992,7 +2900,7 @@
   // 스와이프로 삭제 (모바일 터치 제스처)
   let swipeState = null;
   const SWIPE_W = 84;
-  el('dayGroups').addEventListener('touchstart', e => {
+  onRows('touchstart', e => {
     const content = e.target.closest('.swipe-content');
     if(!content) return;
     const row = content.closest('.erow');
@@ -3000,7 +2908,7 @@
     const t = e.touches[0];
     swipeState = { row, content, startX: t.clientX, startY: t.clientY, baseX: row.classList.contains('swiped') ? -SWIPE_W : 0, dx: 0, locked: null };
   }, { passive: true });
-  el('dayGroups').addEventListener('touchmove', e => {
+  onRows('touchmove', e => {
     if(!swipeState) return;
     const t = e.touches[0];
     const dx = t.clientX - swipeState.startX;
@@ -3016,7 +2924,7 @@
     swipeState.content.style.transition = 'none';
     swipeState.content.style.transform = `translateX(${next}px)`;
   }, { passive: false });
-  el('dayGroups').addEventListener('touchend', () => {
+  onRows('touchend', () => {
     if(!swipeState) return;
     const { row, content, locked, dx } = swipeState;
     content.style.transition = '';
@@ -3031,9 +2939,9 @@
 
   function editPhotoRowHtml(dataUrl){
     return `${dataUrl ? `<img class="editmode-photo-thumb" data-preview-photo src="${dataUrl}" alt="영수증">` : '<span class="editmode-photo-empty">영수증 사진 없음</span>'}
-      <button type="button" class="miniicon" data-receipt-pick>📷 ${dataUrl ? '변경' : '추가'}</button>
-      ${dataUrl ? '<button type="button" class="miniicon" data-receipt-recognize>🔄 재인식</button>' : ''}
-      ${dataUrl ? '<button type="button" class="miniicon" data-receipt-remove>🗑 제거</button>' : ''}`;
+      <button type="button" class="miniicon" data-receipt-pick>${dataUrl ? '변경' : '추가'}</button>
+      ${dataUrl ? '<button type="button" class="miniicon" data-receipt-recognize>재인식</button>' : ''}
+      ${dataUrl ? '<button type="button" class="miniicon" data-receipt-remove>제거</button>' : ''}`;
   }
   // base64 데이터URL을 Blob으로 변환 — OCR 함수(recognizeTextFromImage)가 File/Blob을 요구하므로,
   // 이미 저장된 영수증 사진(데이터URL)을 다시 인식시킬 때 필요하다.
@@ -3049,7 +2957,7 @@
   function enterEditMode(id){
     const exp = data.expenses.find(x=>x.id===id);
     if(!exp) return;
-    const row = document.querySelector(`.erow[data-id="${id}"]`);
+    const row = [...document.querySelectorAll(`.erow[data-id="${id}"]`)].find(r => r.offsetParent);   // 오늘·내역 중 보이는 줄
     if(!row) return;
     const catOptions = data.categories.map(c=>`<option value="${escapeHtml(c)}" ${c===exp.category?'selected':''}>${escapeHtml(c)}</option>`).join('');
     const countryOptions = data.countries.map(c=>`<option value="${escapeHtml(c)}" ${c===exp.country?'selected':''}>${escapeHtml(c)}</option>`).join('');
@@ -3081,15 +2989,15 @@
       <select data-f="category">${catOptions}</select>
       <select data-f="country">${countryOptions}</select>
       <select data-f="city">${cityOptionsFor(exp.country, exp.city||'')}</select>
-      <input type="text" value="${escapeHtml(exp.time||'')}" data-f="time" placeholder="⏱ 시각 HH:MM (선택)">
+      <input type="text" value="${escapeHtml(exp.time||'')}" data-f="time" placeholder="시각 HH:MM (선택)">
       <input type="text" value="${escapeHtml(exp.placeName||'')}" data-f="placeName" placeholder="상호명 (선택)">
-      <input type="text" value="${escapeHtml(exp.placeAddr||'')}" data-f="placeAddr" placeholder="🗺 구글지도 주소/링크 (선택)">
+      <input type="text" value="${escapeHtml(exp.placeAddr||'')}" data-f="placeAddr" placeholder="구글지도 주소/링크 (선택)">
       <input type="text" value="${escapeHtml(exp.memo||'')}" data-f="memo" placeholder="메모 (선택)">
       <div class="editmode-photo-row" data-photo-row>${editPhotoRowHtml(editReceiptDataUrl)}</div>
       <input type="file" accept="image/*" data-f="receiptFile" style="display:none;">
       <div class="rowbtns">
-        <button class="miniicon save-btn" data-save="${id}" title="저장">✔ 저장</button>
-        <button class="miniicon cancel-btn" data-cancel="${id}" title="취소">✕ 취소</button>
+        <button class="miniicon save-btn" data-save="${id}" title="저장">저장</button>
+        <button class="miniicon cancel-btn" data-cancel="${id}" title="취소">취소</button>
       </div>`;
     function updateEditFxPreview(){
       const cur = row.querySelector('[data-f="currency"]').value;
@@ -3126,7 +3034,7 @@
         if(!editReceiptDataUrl) return;
         const originalLabel = recognizeBtn.textContent;
         recognizeBtn.disabled = true;
-        recognizeBtn.textContent = '⏳ 인식 중...';
+        recognizeBtn.textContent = '인식 중...';
         try{
           const blob = dataUrlToBlob(editReceiptDataUrl);
           const text = await recognizeTextFromImage(blob);
@@ -3220,14 +3128,14 @@
       ? ` (${Number(e.amountForeign).toLocaleString('ko-KR')} ${e.currency})` : '';
     const mapPlaceName = e.placeName || placeNameFromAddr(e.placeAddr);
     const mapLinkHtml = e.placeAddr
-      ? `<a class="expinfo-maplink" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener">🗺 ${escapeHtml(mapPlaceName || '지도에서 보기')}</a>`
+      ? `<a class="expinfo-maplink" href="${escapeHtml(mapUrlFor(e.placeAddr))}" target="_blank" rel="noopener">${escapeHtml(mapPlaceName || '지도에서 보기')}</a>`
       : '';
-    const memoHtml = e.memo ? `<div class="expinfo-memo">📝 ${escapeHtml(e.memo)}</div>` : '';
+    const memoHtml = e.memo ? `<div class="expinfo-memo">${escapeHtml(e.memo)}</div>` : '';
     const cityMissing = !(e.city && e.city.trim());
     const cityOptions = (data.citiesByCountry[e.country] || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     const assignHtml = cityMissing ? `
       <div class="expinfo-assign">
-        <p>⚠️ 이 지출의 도시가 비어있어요 — 바로 지정해주세요</p>
+        <p>이 지출의 도시가 비어있어요 — 바로 지정해주세요</p>
         <select data-assign-city="${e.id}">
           <option value="">도시 선택</option>
           ${cityOptions}
@@ -3275,7 +3183,6 @@
     saveData(data);
     renderExpenseInfoBody();
     render();
-    if(el('recapTabPanel').style.display !== 'none') renderRecap();
     showToast(exp.city ? `도시가 "${exp.city}"(으)로 지정됐어요` : '도시를 비웠어요');
   });
 
@@ -3314,6 +3221,12 @@
 
   // ---------- 지출 추가 (FAB + 모달) ----------
   function openAddExpenseModal(){
+    if(el('addExpenseModal').classList.contains('show')) return;
+    closeDrawer();
+    if(!pendingSmsId && addFormEmpty()) fillAddDefaults();   // 적던 것이 있으면 그대로 이어서
+    if(pendingSmsId){ addAuto = null; addMoreOpen = true; el('smsBox').hidden = true; }
+    document.body.classList.add('adding');
+    syncAddForm();
     el('addExpenseModal').classList.add('show');
     el('addExpenseOverlay').classList.add('show');
   }
@@ -3323,10 +3236,11 @@
       ['newItem','newAmount','newFxRate','newTime'].forEach(id => { el(id).value = ''; });
       el('smsPasteNote').textContent = ''; updateFxPreview();
     }
+    document.body.classList.remove('adding');
     el('addExpenseModal').classList.remove('show');
     el('addExpenseOverlay').classList.remove('show');
   }
-  el('addExpenseFab').addEventListener('click', openAddExpenseModal);
+  el('addExpenseFab').addEventListener('click', () => el('addExpenseModal').classList.contains('show') ? closeAddExpenseModal() : openAddExpenseModal());
   el('addExpenseModalClose').addEventListener('click', closeAddExpenseModal);
   el('addExpenseOverlay').addEventListener('click', closeAddExpenseModal);
 
@@ -3375,7 +3289,7 @@
       const withPhoto = items.slice().sort((a,b)=>b.amountKrw-a.amountKrw).find(e=>e.receipt);
       const thumb = withPhoto
         ? `<img class="highlight-thumb" src="${withPhoto.receipt}" alt="">`
-        : `<div class="highlight-thumb highlight-thumb-empty">📷</div>`;
+        : `<div class="highlight-thumb highlight-thumb-empty"></div>`;
       return `<div class="highlight-row" data-goto-day="${dateStr}">
         ${thumb}
         <div class="highlight-info">
@@ -3408,7 +3322,7 @@
       const withPhoto = groups[p.name].items.slice().sort((a,b)=>b.amountKrw-a.amountKrw).find(e=>e.receipt);
       const thumb = withPhoto
         ? `<img class="highlight-thumb" src="${withPhoto.receipt}" alt="">`
-        : `<div class="highlight-thumb highlight-thumb-empty">📍</div>`;
+        : `<div class="highlight-thumb highlight-thumb-empty"></div>`;
       return `<div class="highlight-row" data-goto-place="${escapeHtml(p.name)}">
         ${thumb}
         <div class="highlight-info">
@@ -3449,12 +3363,9 @@
       // 필터가 걸려 있으면 해당 날짜 카드가 화면에 없을 수 있어 초기화하고 이동한다
       searchTerm=''; filterCategories.clear(); filterCountries.clear(); filterAmountMin=null; filterAmountMax=null;
       el('searchInput').value=''; el('filterAmountMin').value=''; el('filterAmountMax').value='';
-      // 필터가 없어졌으니 접힌 상태로 이동하면 내용이 안 보일 수 있어, 이동할 날짜는 펼쳐둔다
-      dayCollapseOverrides[dateStr] = 'open';
-      saveDayCollapseOverrides();
       render();
-      const target = document.querySelector(`.daygroup[data-day="${dateStr}"]`);
-      if(target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+      uxDay = dateStr;
+      uxGo('list');
       return;
     }
     const placeRow = e.target.closest('[data-goto-place]');
@@ -3468,21 +3379,12 @@
       searchTerm = placeName;
       el('searchInput').value = placeName;
       render();
-      el('dayGroups').scrollIntoView({ behavior:'smooth', block:'start' });
+      uxDay = 'all';
+      uxGo('list');
     }
   });
 
   // ---------- 여행기록 탭 (지도 중심 — 나라 핀을 누르면 그 나라 체류기간·지출·방문장소·동선이 지도 바로 밑에서 펼쳐짐) ----------
-  el('mainTabs').addEventListener('click', e => {
-    const btn = e.target.closest('[data-maintab]');
-    if(!btn) return;
-    const tab = btn.dataset.maintab;
-    el('mainTabExpense').classList.toggle('active', tab === 'expense');
-    el('mainTabRecap').classList.toggle('active', tab === 'recap');
-    el('expenseTabPanel').style.display = tab === 'expense' ? '' : 'none';
-    el('recapTabPanel').style.display = tab === 'recap' ? '' : 'none';
-    if(tab === 'recap') renderRecap();
-  });
 
   const RECAP_DOT_COLORS = ['var(--accent)', 'var(--good)', 'var(--warn)', '#8B6FDA', '#2E86AB'];
 
@@ -3500,6 +3402,7 @@
 
   function teardownRecapMap(){
     if(rcMap){ try{ rcMap.remove(); }catch(err){} rcMap = null; }
+    play.marker = null;
     rcMarkers = [];
     rcMiniMaps.forEach(m => { try{ m.remove(); }catch(err){} });
     rcMiniMaps = [];
@@ -3509,7 +3412,7 @@
     if(typeof c === 'string' && c.indexOf('var(') === 0){
       const varName = c.slice(4, -1).trim();
       const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
-      return resolved || '#C1440E';
+      return resolved || '#0071EB';
     }
     return c;
   }
@@ -3530,7 +3433,7 @@
     if(!mapEl || typeof L === 'undefined' || !points.length) return;
     const countryColor = {};
     countryOrder.forEach((c, i) => { countryColor[c] = RECAP_DOT_COLORS[i % RECAP_DOT_COLORS.length]; });
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C1440E';
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0071EB';
 
     rcMap = L.map(mapEl, { scrollWheelZoom:false, attributionControl:true });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -3558,7 +3461,7 @@
   function initRecapMiniMap(containerId, points, color){
     const mapEl = el(containerId);
     if(!mapEl || typeof L === 'undefined' || !points.length) return null;
-    const resolvedColor = resolveCssColor(color) || '#C1440E';
+    const resolvedColor = resolveCssColor(color) || '#0071EB';
     const map = L.map(mapEl, { scrollWheelZoom:false, zoomControl:false, attributionControl:true });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -3580,11 +3483,11 @@
 
   function renderRecapMiniHtml(realPoints, countryOrder, usingRealMap){
     if(!usingRealMap){
-      return '<div class="rc-empty">좌표가 아직 부족해서 미니맵을 보여줄 수 없어요.<br>"지도" 탭에서 "📍 주소 좌표로 지도 정확하게 만들기"를 먼저 실행해보세요.</div>';
+      return '<div class="rc-empty">좌표가 아직 부족해서 미니맵을 보여줄 수 없어요.<br>지출에 도시나 주소를 적으면 나와요.</div>';
     }
     const worldCard = `
       <div class="rc-mini-card">
-        <div class="rc-mini-head"><span class="rc-mini-title">🌍 여정 전체</span><span class="rc-mini-meta">${realPoints.length}곳</span></div>
+        <div class="rc-mini-head"><span class="rc-mini-title">여정 전체</span><span class="rc-mini-meta">${realPoints.length}곳</span></div>
         <div class="rc-mini-map" id="rcMini_world"></div>
       </div>`;
     const countryCards = countryOrder.map((c, i) => {
@@ -3606,7 +3509,7 @@
   }
 
   function initRecapMiniMaps(realPoints, countryOrder){
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#C1440E';
+    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0071EB';
     initRecapMiniMap('rcMini_world', realPoints, accentColor);
     countryOrder.forEach((c, i) => {
       const pts = realPoints.filter(p => p.country === c);
@@ -3699,11 +3602,11 @@
       // "기타"(도시를 지정 안 한 지출) 카드는 위 태그만으로는 "채워야 할 목록"이라는 게 눈에 잘 안 띄어서,
       // 안내 문구를 하나 더 붙인다 — 태그를 누르면 뜨는 팝업에서 바로 도시를 지정할 수 있다.
       const missingHintHtml = b.key === '기타'
-        ? `<p class="rc-missing-hint">⚠️ 도시가 비어있는 지출 ${b.items.length}건 — 아래 항목을 눌러 도시를 지정해주세요</p>`
+        ? `<p class="rc-missing-hint">도시가 비어있는 지출 ${b.items.length}건 — 아래 항목을 눌러 도시를 지정해주세요</p>`
         : '';
 
       return `<div class="rc-city-card${b.key==='기타' ? ' rc-city-card-missing' : ''}">
-        <div class="rc-city-head"><span class="rc-city-name">🏙 ${escapeHtml(b.key)}</span><span class="rc-city-range">${rangeLabel}</span></div>
+        <div class="rc-city-head"><span class="rc-city-name">${escapeHtml(b.key)}</span><span class="rc-city-range">${rangeLabel}</span></div>
         ${missingHintHtml}
         ${daybarHtml}
         ${mixHtml}
@@ -3795,7 +3698,7 @@
     let found = 0;
     for(let i = 0; i < targets.length; i++){
       const btn = el('resolveCoordsBtn');
-      if(btn) btn.textContent = `📍 좌표 찾는 중... (${i+1}/${targets.length})`;
+      if(btn) btn.textContent = `좌표 찾는 중... (${i+1}/${targets.length})`;
       const result = await resolveAddrCoord(targets[i]);
       if(result){
         data.placeAddrCoords[targets[i]] = { lat: result.lat, lng: result.lng, resolvedAt: new Date().toISOString() };
@@ -3815,7 +3718,7 @@
     const trip = currentTrip();
     const list = tripExpenses(trip.id);
     if(!list.length){
-      panel.innerHTML = '<div class="rc-empty">아직 지출 내역이 없어 여행기록을 만들 수 없어요.<br>지출내역 탭에서 먼저 추가해주세요.</div>';
+      panel.innerHTML = '<div class="rc-empty">아직 지출 내역이 없어 여행기록을 만들 수 없어요.<br>"지출 추가"로 먼저 넣어 주세요.</div>';
       return;
     }
     const sortedList = list.slice().sort((a,b) => a.date.localeCompare(b.date));
@@ -3885,7 +3788,7 @@
       if(!coord) return;
       if(isKoreaLatLng(coord.lat, coord.lng) || isKoreaCountryName(e.country)) return;
       const key = `${coord.lat.toFixed(4)},${coord.lng.toFixed(4)}`;
-      const point = { lat: coord.lat, lng: coord.lng, country: e.country, date: e.date, name: e.placeName || placeNameFromAddr(e.placeAddr) || e.item };
+      const point = { lat: coord.lat, lng: coord.lng, country: e.country, date: e.date, name: e.placeName || placeNameFromAddr(e.placeAddr) || e.item, city: getCityForExpense(e) };
       if(pointIndexByKey.has(key)){
         realPoints[pointIndexByKey.get(key)] = point;
       } else {
@@ -3907,7 +3810,18 @@
     }
     realPoints.sort((a,b) => a.date.localeCompare(b.date));
 
-    const usingRealMap = realPoints.length >= 2;
+    // 주소가 없는 지출도 도시 위치로 지도에 놓는다(대략의 위치)
+    const cityLL = cityCoords(sortedList), citySeen = new Set(realPoints.map(p => p.city).filter(Boolean));
+    let cityOnly = 0;
+    sortedList.forEach(e => {
+      const city = getCityForExpense(e);
+      if(!city || citySeen.has(city) || !cityLL[city]) return;
+      citySeen.add(city); cityOnly++;
+      realPoints.push({ lat: cityLL[city].lat, lng: cityLL[city].lng, country: e.country, date: e.date, name: city, city });
+    });
+    realPoints.sort((a,b) => a.date.localeCompare(b.date));
+
+    const usingRealMap = realPoints.length >= 1;
     const leafletAvailable = typeof L !== 'undefined'; // cdnjs가 차단된 네트워크 등에서 로드 실패 시 개략도로 자동 대체
     let pinsHtml = '';
     if(usingRealMap && !leafletAvailable){
@@ -3949,13 +3863,13 @@
     });
 
     const hintText = usingRealMap
-      ? `실제 좌표 기반 지도예요${tlData && tlData.visits ? ` (구글 타임라인 GPS ${tlData.visits.length}곳 포함)` : ''}.${showLeafletMap ? ' 지도를 드래그·확대하거나 핀을 눌러보세요.' : ' 핀이나 아래 칩을 눌러보세요.'}`
-      : '아직 정확한 좌표가 없어 국가가 바뀐 순서로 보여드려요. 핀이나 아래 칩을 눌러보세요.';
+      ? `${cityOnly ? '주소가 없는 지출은 도시 위치로 놓았어요' : '지출에 적은 주소의 위치예요'}${tlData && tlData.visits ? ` (구글 타임라인 GPS ${tlData.visits.length}곳 포함)` : ''}.${showLeafletMap ? ' 핀을 누르면 장소가 나와요.' : ' 아래 나라를 눌러 보세요.'}`
+      : '아직 위치를 아는 지출이 없어 국가 순서로 보여 드려요. 지출에 도시나 주소를 적으면 지도가 나와요.';
     const resolveBtnHtml = unresolvedAddrs.size
-      ? `<button type="button" class="toolbtn" id="resolveCoordsBtn" style="width:100%; justify-content:center; margin-bottom:10px;">📍 주소 ${unresolvedAddrs.size}곳 좌표로 지도 정확하게 만들기</button>`
+      ? `<button type="button" class="toolbtn" id="resolveCoordsBtn" style="width:100%; justify-content:center; margin-bottom:10px;">주소 ${unresolvedAddrs.size}곳 좌표로 지도 정확하게 만들기</button>`
       : '';
     const timelineUploadBtnHtml = `
-      <button type="button" class="toolbtn" id="timelineUploadBtn" style="width:100%; justify-content:center; margin-bottom:10px;">🌍 구글 타임라인(GPS) 불러오기${tlData ? ' — 다시 불러오기' : ''}</button>
+      <button type="button" class="toolbtn" id="timelineUploadBtn" style="width:100%; justify-content:center; margin-bottom:10px;">구글 타임라인(GPS) 불러오기${tlData ? ' — 다시 불러오기' : ''}</button>
       <input type="file" id="timelineUploadFile" accept="application/json,.json" style="display:none;">
     `;
 
@@ -3994,7 +3908,7 @@
             .sort((a,b) => placeGroups[b].total - placeGroups[a].total)
             .map(name => {
               const p = placeGroups[name];
-              const linkHtml = (p.addr || name) ? `<a class="miniicon" href="${escapeHtml(mapUrlFor(p.addr || name))}" target="_blank" rel="noopener">🗺</a>` : '';
+              const linkHtml = (p.addr || name) ? `<a class="miniicon" href="${escapeHtml(mapUrlFor(p.addr || name))}" target="_blank" rel="noopener">지도</a>` : '';
               return `<div class="rc-place-row"><span class="rc-place-name">${escapeHtml(name)}</span><span class="rc-place-meta tabular">${p.count}회 · ${won(p.total)}</span>${linkHtml}</div>`;
             }).join('')
         : `<div class="rc-place-row rc-place-empty">등록된 장소가 없어요</div>`;
@@ -4002,7 +3916,7 @@
       const placedItems = agg.items.filter(e => e.placeAddr || e.placeName);
       const routeUrl = buildDayRouteUrl(placedItems);
       const routeBtnHtml = routeUrl
-        ? `<a class="toolbtn" href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener" style="width:100%; justify-content:center; margin-top:10px;">🧭 ${escapeHtml(c)} 안에서 다닌 동선 전체보기</a>`
+        ? `<a class="toolbtn" href="${escapeHtml(routeUrl)}" target="_blank" rel="noopener" style="width:100%; justify-content:center; margin-top:10px;">${escapeHtml(c)} 안에서 다닌 동선 전체보기</a>`
         : '';
 
       return `<div class="rc-detail" data-country="${escapeHtml(c)}" style="display:none;">
@@ -4018,60 +3932,53 @@
     // 전체 여정을 방문 순서대로 이어붙인 통합 동선(국가 경계 안 가리고 처음부터 끝까지 한 번에)
     const wholeTripRouteUrl = buildDayRouteUrl(sortedList.filter(e => e.placeAddr || e.placeName));
     const wholeTripBtnHtml = wholeTripRouteUrl
-      ? `<a class="toolbtn" href="${escapeHtml(wholeTripRouteUrl)}" target="_blank" rel="noopener" style="width:100%; justify-content:center; margin-bottom:14px;">🧭 전체 여정 동선 한 번에 보기</a>`
+      ? `<a class="toolbtn" href="${escapeHtml(wholeTripRouteUrl)}" target="_blank" rel="noopener" style="width:100%; justify-content:center; margin-bottom:14px;">전체 여정 동선 한 번에 보기</a>`
       : '';
 
     // 2026-09-18 추가: "여행기록" 안의 하위 탭 3개 — 지도(기존 실사 지도)·미니맵(시안 1번)·도시별(시안 2번).
     // 셋 다 위 rc-stats·sectionhead는 공유하고, 그 아래 내용만 recapView에 따라 갈아끼운다.
+    const tab = recapView === 'cities' ? 'cities' : 'map';
     const subtabsHtml = `
-      <div class="rc-subtabs">
-        <button type="button" class="rc-subtab ${recapView==='map'?'active':''}" data-recap-view="map">🗺 지도</button>
-        <button type="button" class="rc-subtab ${recapView==='mini'?'active':''}" data-recap-view="mini">🌍 미니맵</button>
-        <button type="button" class="rc-subtab ${recapView==='cities'?'active':''}" data-recap-view="cities">🏙 도시별</button>
+      <p class="ux-s" style="margin:0 2px 8px;">${dayCount}일 · ${countryOrder.length}개국(${countryOrder.map(escapeHtml).join('·') || '없음'}) · 도시 ${visitedCityKeys.size}곳</p>
+      <div class="ux-seg">
+        <button type="button" aria-pressed="${tab === 'map'}" data-recap-view="map">다시보기</button>
+        <button type="button" aria-pressed="${tab === 'cities'}" data-recap-view="cities">도시별</button>
       </div>`;
 
     let viewBodyHtml;
     if(recapView === 'mini'){
-      viewBodyHtml = renderRecapMiniHtml(realPoints, countryOrder, usingRealMap);
+      viewBodyHtml = `<button type="button" class="ux-b" data-recap-view="map" style="margin-bottom:10px;">‹ 다시보기로</button><div class="rc-mini-grid">${renderRecapMiniHtml(realPoints, countryOrder, usingRealMap)}</div>`;
     } else if(recapView === 'cities'){
-      viewBodyHtml = renderRecapCitiesHtml(cityBucketsFromList(sortedList), trip, dayCount);
+      viewBodyHtml = `${renderRecapCitiesHtml(cityBucketsFromList(sortedList), trip, dayCount)}<div class="ux-card" style="margin-top:10px;">${timelineUploadBtnHtml}</div>`;
     } else {
-      viewBodyHtml = `
-        <p class="rc-hint">${hintText}</p>
-        ${timelineUploadBtnHtml}
-        ${resolveBtnHtml}
-        ${wholeTripBtnHtml}
-        <div class="panel" style="margin-bottom:24px;">
-          ${mapFrameHtml}
-          <div class="rc-chips">${chipsHtml}</div>
-          <div class="rc-detail-wrap">${detailHtml}</div>
-        </div>`;
+      playInit(sortedList);
+      viewBodyHtml = `<div class="ux-pg">
+        <div class="ux-col">
+          <div class="ux-card">${mapFrameHtml}<p class="rc-hint" style="margin-top:8px;">${hintText}</p></div>
+          <div class="ux-card">${resolveBtnHtml}${wholeTripBtnHtml}<button type="button" class="ux-row" data-recap-view="mini"><span>나라별 작은 지도<small>여정 전체와 나라별로 나눠 보기</small></span><span>›</span></button></div>
+        </div>
+        <div class="ux-col">
+          ${playHtml()}
+          <div class="ux-card"><div class="rc-chips" style="margin-top:0;">${chipsHtml}</div><div class="rc-detail-wrap">${detailHtml}</div></div>
+        </div>
+      </div>`;
     }
 
-    panel.innerHTML = `
-      <div class="rc-stats">
-        <div class="rc-stat"><div class="v tabular">${dayCount}일</div><div class="l">전체 기간</div></div>
-        <div class="rc-stat"><div class="v tabular">${countryOrder.length}개국</div><div class="l">${countryOrder.map(countryFlag).join('')}</div></div>
-        <div class="rc-stat"><div class="v tabular">${visitedCityKeys.size}</div><div class="l">방문 도시</div></div>
-      </div>
-
-      <div class="sectionhead"><h3>다녀온 길</h3></div>
-      ${subtabsHtml}
-      <div id="recapViewBody">${viewBodyHtml}</div>
-    `;
+    panel.innerHTML = `${subtabsHtml}<div id="recapViewBody">${viewBodyHtml}</div>`;
 
     if(recapView === 'mini'){
       if(usingRealMap) initRecapMiniMaps(realPoints, countryOrder);
-    } else {
+    } else if(recapView !== 'cities'){
       if(showLeafletMap) initRecapLeafletMap(realPoints, countryOrder);
       recapSelectCountry(countryOrder[countryOrder.length-1]);
+      playPaint();
     }
 
   }
 
   el('recapTabPanel').addEventListener('click', e => {
     const subtabBtn = e.target.closest('[data-recap-view]');
-    if(subtabBtn){ recapView = subtabBtn.dataset.recapView; renderRecap(); return; }
+    if(subtabBtn){ recapView = subtabBtn.dataset.recapView; renderRecap(); window.scrollTo(0, 0); return; }
     if(e.target.closest('#timelineUploadBtn')){ const fi = el('timelineUploadFile'); if(fi) fi.click(); return; }
     if(e.target.closest('#resolveCoordsBtn')){ resolveAllTripAddrCoords(); return; }
     // 2026-09-19 추가: 도시별 탭의 장소 태그를 누르면 관련 지출 상세 팝업을 띄운다(도시가 비어있으면
@@ -4094,7 +4001,7 @@
     if(!file) return;
     const trip = currentTrip();
     const btn = el('timelineUploadBtn');
-    if(btn){ btn.disabled = true; btn.textContent = '⏳ 파일을 읽는 중... (용량이 크면 몇십 초 걸릴 수 있어요)'; }
+    if(btn){ btn.disabled = true; btn.textContent = '파일을 읽는 중... (용량이 크면 몇십 초 걸릴 수 있어요)'; }
     const reader = new FileReader();
     reader.onload = () => {
       try{
@@ -4148,7 +4055,7 @@
         const btnAfter = el('timelineUploadBtn');
         if(btnAfter){
           btnAfter.disabled = false;
-          btnAfter.textContent = '🌍 구글 타임라인(GPS) 불러오기' + (data.timelineByTrip[trip.id] ? ' — 다시 불러오기' : '');
+          btnAfter.textContent = '구글 타임라인(GPS) 불러오기' + (data.timelineByTrip[trip.id] ? ' — 다시 불러오기' : '');
         }
       }
     };
@@ -4157,7 +4064,7 @@
       const btnAfter = el('timelineUploadBtn');
       if(btnAfter){
         btnAfter.disabled = false;
-        btnAfter.textContent = '🌍 구글 타임라인(GPS) 불러오기' + (data.timelineByTrip[trip.id] ? ' — 다시 불러오기' : '');
+        btnAfter.textContent = '구글 타임라인(GPS) 불러오기' + (data.timelineByTrip[trip.id] ? ' — 다시 불러오기' : '');
       }
     };
     reader.readAsText(file);
@@ -4310,10 +4217,10 @@
     el('bulkReviewConfirmBtn').disabled = true;
     el('bulkReviewModal').classList.add('show');
     el('bulkReviewOverlay').classList.add('show');
-    el('bulkReviewList').innerHTML = `<div class="bulk-progress">🔎 사진 인식 중... (0 / ${files.length})</div>`;
+    el('bulkReviewList').innerHTML = `<div class="bulk-progress">사진 인식 중... (0 / ${files.length})</div>`;
 
     for(let i=0; i<files.length; i++){
-      el('bulkReviewList').innerHTML = `<div class="bulk-progress">🔎 사진 인식 중... (${i+1} / ${files.length})</div>`;
+      el('bulkReviewList').innerHTML = `<div class="bulk-progress">사진 인식 중... (${i+1} / ${files.length})</div>`;
       const draft = await buildDraftFromFile(files[i]);
       bulkDrafts.push(draft);
     }
@@ -4497,7 +4404,7 @@
     data.lastFxRate[cur] = rate;
     saveData(data);
     if(el('newCurrency').value === cur){ el('newFxRate').value = rate; updateFxPreview(); }
-    e.target.textContent = '✔ 저장됨';
+    e.target.textContent = '저장됨';
     e.target.classList.add('saved');
     setTimeout(() => { e.target.textContent = '저장'; e.target.classList.remove('saved'); }, 1200);
     showToast(`${cur} 환율이 ${rate}(으)로 저장되었습니다`);
@@ -4516,9 +4423,11 @@
   function applyTheme(t){
     if(t === 'dark' || t === 'light'){ document.documentElement.setAttribute('data-theme', t); }
     else { document.documentElement.removeAttribute('data-theme'); }
+    const dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#F2F2F7';
   }
   (function initTheme(){
-    try{ const saved = localStorage.getItem(THEME_KEY); if(saved) applyTheme(saved); }catch(e){}
+    try{ const saved = localStorage.getItem(THEME_KEY); applyTheme(saved); }catch(e){}
   })();
   el('themeToggle').addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -4530,8 +4439,6 @@
     applyTheme(next);
     try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
   });
-
-  el('summaryPanelsToggle').addEventListener('click', toggleSummaryPanels);
 
   // ---------- Day 그룹 접기 상태 (기기별로 기억) ----------
   let dayCollapseOverrides = {};
@@ -4562,33 +4469,9 @@
     renderDayGroups();
   }
 
-  // ---------- 상단 요약 패널 접기 상태 (기기별로 기억) ----------
-  let panelsCollapsed = true; // 기본값: 접힌 상태로 시작(스크롤 절약)
-  (function initPanelsCollapsed(){
-    try{
-      const saved = localStorage.getItem(PANELS_COLLAPSED_KEY);
-      if(saved) panelsCollapsed = (saved === 'closed');
-    }catch(e){}
-  })();
-  function savePanelsCollapsed(){
-    try{ localStorage.setItem(PANELS_COLLAPSED_KEY, panelsCollapsed ? 'closed' : 'open'); }catch(e){}
-  }
-  function renderPanelsToggle(){
-    const body = el('summaryPanelsBody');
-    const btn = el('summaryPanelsToggle');
-    if(!body || !btn) return;
-    body.style.display = panelsCollapsed ? 'none' : '';
-    btn.textContent = panelsCollapsed ? '요약 보기 ▾' : '요약 접기 ▴';
-  }
-  function toggleSummaryPanels(){
-    panelsCollapsed = !panelsCollapsed;
-    savePanelsCollapsed();
-    renderPanelsToggle();
-  }
-
   // ---------- 설정 드로어 ----------
-  function openDrawer(){ el('drawer').classList.add('show'); el('overlay').classList.add('show'); renderStorageUsage(); renderAppInfo(); renderTrash(); renderSnaps(); renderErrLog(); renderBackupSettings(); }
-  function closeDrawer(){ el('drawer').classList.remove('show'); el('overlay').classList.remove('show'); }
+  function openDrawer(){ closeAddExpenseModal(); el('drawer').classList.add('show'); uxNavMark(); el('drawer').scrollTop = 0; el('overlay').classList.add('show'); renderStorageUsage(); renderAppInfo(); renderTrash(); renderSnaps(); renderErrLog(); renderBackupSettings(); }
+  function closeDrawer(){ el('drawer').classList.remove('show'); el('overlay').classList.remove('show'); uxNavMark(); }
   el('settingsToggle').addEventListener('click', openDrawer);
   el('drawerClose').addEventListener('click', closeDrawer);
   el('overlay').addEventListener('click', closeDrawer);
@@ -4660,7 +4543,7 @@
     renderBackupSettings();
     if(showNote){
       const note = el('driveUrlNote');
-      note.textContent = val ? (data.settings.autoBackup ? '✓ 저장됨 · 변경 시 자동 백업 켜짐' : '✓ 저장됨') : '';
+      note.textContent = val ? (data.settings.autoBackup ? '저장됨 · 변경 시 자동 백업 켜짐' : '저장됨') : '';
       setTimeout(() => { note.textContent = ''; }, 3000);
     }
   }
@@ -4682,20 +4565,21 @@
   }
   function hhmm(iso){ try{ const d = new Date(iso); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }catch(e){ return ''; } }
   function renderSyncBadge(){
+    document.querySelector('#uxNav [data-go="sum"]').classList.toggle('dot', !!data.settings.driveUrl && (syncState.status === 'fail' || syncState.status === 'hold'));   // 백업이 막히면 메뉴에 빨간 점
     const b = el('syncBadge');
     if(b){
       if(!data.settings.driveUrl){ b.style.display = 'none'; }
       else {
         b.style.display = '';
         const st = syncState.status;
-        b.textContent = st === 'busy' ? '☁ 백업 중…' : st === 'fail' ? '⚠ 백업 실패 · 다시 시도' : st === 'hold' ? '⏸ 자동 백업 멈춤 · 확인 필요' : (data.settings.lastBackup ? `☁ 백업됨 ${hhmm(data.settings.lastBackup)}` : '☁ 아직 백업 전');
+        b.textContent = st === 'busy' ? '백업 중…' : st === 'fail' ? '백업 실패 · 다시 시도' : st === 'hold' ? '자동 백업 멈춤 · 확인 필요' : (data.settings.lastBackup ? `백업됨 ${hhmm(data.settings.lastBackup)}` : '아직 백업 전');
         b.style.borderColor = (st === 'fail' || st === 'hold') ? 'var(--warn)' : '';
         b.style.color = (st === 'fail' || st === 'hold') ? 'var(--warn)' : '';
       }
     }
     const n = el('backupStateNote');
     if(n){
-      n.textContent = syncState.status === 'fail' ? `⚠ 마지막 백업 실패: ${syncState.msg || '원인 미상'}` : syncState.status === 'hold' ? `⏸ ${syncState.msg || ''}` : '';
+      n.textContent = syncState.status === 'fail' ? `마지막 백업 실패: ${syncState.msg || '원인 미상'}` : syncState.status === 'hold' ? `${syncState.msg || ''}` : '';
       n.style.color = (syncState.status === 'fail' || syncState.status === 'hold') ? 'var(--warn)' : '';
     }
     const r = el('backupRetryRow'); if(r) r.style.display = (syncState.status === 'fail' || syncState.status === 'hold') ? 'flex' : 'none';
@@ -4724,7 +4608,7 @@
   let backupBusy = false;
   async function backupToDrive(silent, force){
     const url = data.settings.driveUrl;
-    if(!url){ if(!silent) showToast('먼저 ⚙ 설정에서 시트 연결 주소를 입력해주세요'); return false; }
+    if(!url){ if(!silent) showToast('먼저 설정에서 시트 연결 주소를 입력해주세요'); return false; }
     if(backupBusy) return false;
     const warn = force ? '' : shrinkWarning();
     if(warn){
@@ -4757,14 +4641,14 @@
   }
   async function restoreFromDrive(){
     const url = data.settings.driveUrl;
-    if(!url){ showToast('먼저 ⚙ 설정에서 시트 연결 주소를 입력해주세요'); return; }
+    if(!url){ showToast('먼저 설정에서 시트 연결 주소를 입력해주세요'); return; }
     try{
       showToast('불러오는 중...');
       const res = await fetchWithTimeout(url, { method:'GET' }, 60000);
       const json = await res.json();
       if(json && json.error) throw new Error(json.error);
       if(!json || !json.trips || !json.expenses){ throw new Error('서버 백업이 올바른 형식이 아니에요'); }
-      const fewer = json.expenses.length < data.expenses.length ? `\n⚠ 서버 백업(${json.expenses.length}건)이 지금 데이터(${data.expenses.length}건)보다 적어요.` : '';
+      const fewer = json.expenses.length < data.expenses.length ? `\n서버 백업(${json.expenses.length}건)이 지금 데이터(${data.expenses.length}건)보다 적어요.` : '';
       if(!confirm(`Drive에 백업된 데이터(지출 ${json.expenses.length}건)로 현재 데이터(지출 ${data.expenses.length}건)를 덮어씁니다.${fewer}\n지금 데이터는 이 기기에 자동 보관됩니다. 계속할까요?`)) return;
       await saveSnapshot('Drive 복원 전');
       const restoredUrl = url;
@@ -4833,14 +4717,8 @@
   setTimeout(checkNewVersion, 8000);
 
   el('driveSyncNowBtn').addEventListener('click', () => {
-    if(!data.settings.driveUrl){ openDrawer(); showToast('Google Drive 백업 URL을 먼저 설정해주세요'); return; }
+    if(!data.settings.driveUrl){ openDrawer(); el('setDrive').open = true; el('setDrive').scrollIntoView({ block:'center' }); showToast('Google Drive 백업 주소를 먼저 넣어 주세요'); return; }
     backupToDrive(false);
-  });
-  el('toolbarMoreBtn').addEventListener('click', () => {
-    const extra = el('toolbarExtra');
-    const showing = extra.style.display !== 'none';
-    extra.style.display = showing ? 'none' : 'flex';
-    el('toolbarMoreBtn').textContent = showing ? '⋯ 더보기' : '⋯ 접기';
   });
   el('drawerBackupNow').addEventListener('click', () => backupToDrive(false));
   el('drawerRestoreFromDrive').addEventListener('click', restoreFromDrive);
@@ -4865,7 +4743,7 @@
     renderBackupSettings();
     schedulePeriodicBackup();
     if(e.target.checked){
-      if(!data.settings.driveUrl){ showToast('먼저 ⚙ 설정에서 시트 연결 주소를 입력해주세요'); }
+      if(!data.settings.driveUrl){ showToast('먼저 설정에서 시트 연결 주소를 입력해주세요'); }
       else showToast(`${data.settings.periodicIntervalMinutes}분마다 자동 백업됩니다 (이 화면이 열려있는 동안)`);
     }
   });
@@ -4950,12 +4828,288 @@
     });
   }
 
-  // ---------- 필터바 스크롤 고정 시 그림자 ----------
-  window.addEventListener('scroll', () => {
-    const bar = el('filterbar');
-    if(!bar) return;
-    bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= 0);
-  }, { passive: true });
+  // ---------- 화면 나누기 (2026-12-27: 오늘·내역·여행길·정산 + 지출 추가 + 설정) ----------
+  const UX_TITLES = { today:'오늘', list:'내역', road:'여행길', sum:'정산' };
+  let uxView = 'today', uxSum = 'bud', uxDay = 'all';
+  function uxGo(to){   // 'today' | 'list' | 'road' | 'sum' | 'sum.bud' | 'sum.stat' | 'sum.out'
+    const [view, sub] = to.split('.');
+    if(uxView === 'road' && view !== 'road'){ playStop(); teardownRecapMap(); }
+    uxView = view; if(sub) uxSum = sub;
+    closeDrawer();
+    document.querySelectorAll('#uxWrap > section[data-view]').forEach(s => { s.hidden = s.dataset.view !== view; });
+    document.querySelectorAll('[data-sum]').forEach(s => { s.hidden = s.dataset.sum !== uxSum; });
+    document.querySelectorAll('#sumSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === 'sum.' + uxSum));
+    uxNavMark();
+    el('uxTitle').textContent = UX_TITLES[view];
+    if(view === 'road') renderRecap();
+    if(view === 'list') renderDayGroups();
+    if(view !== 'list' && bulkMode){ bulkMode = false; selectedIds.clear(); renderDayGroups(); }
+    renderBulkBar();
+    window.scrollTo(0, 0);
+  }
+  function uxNavMark(){
+    const inSet = el('drawer').classList.contains('show');
+    document.querySelectorAll('#uxNav [data-go]').forEach(b => { if(!inSet && b.dataset.go === uxView) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if(b) uxGo(b.dataset.go); });
+
+  // 여행 국가의 지금 날짜·시각. 국가의 시차를 모르면 기기 시각.
+  function nowIn(country){
+    const off = country ? countryUtcOffset(country, todayStr()) : null;
+    const pad = n => String(n).padStart(2, '0');
+    if(off == null){ const d = new Date(); return { date: todayStr(), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; }
+    const iso = new Date(Date.now() + off * 3600000).toISOString();
+    return { date: iso.slice(0,10), time: iso.slice(11,16) };
+  }
+  const CUR_COUNTRY = { LKR:'스리랑카', JPY:'일본', THB:'태국', VND:'베트남', GBP:'영국', TWD:'대만', SGD:'싱가포르', HKD:'홍콩', CHF:'스위스', USD:'미국', CNY:'중국', EUR:'스페인' };
+  const CUR_NAMES = { KRW:'원', LKR:'루피', EUR:'유로', GBP:'파운드', USD:'달러', JPY:'엔', THB:'바트', VND:'동', CNY:'위안' };
+  const CUR_NO_DECIMAL = ['KRW','JPY','VND'];
+  const curName = c => CUR_NAMES[c] || c || '';
+  function byTime(a, b){ return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')); }
+  // 이 여행의 현지 통화·국가: 가장 최근 외화 지출 → 여행 이름에 든 국가 → (모르면) 원화
+  function tripLocal(trip){
+    const list = tripExpenses(trip.id).sort(byTime);
+    const fx = list.filter(e => e.currency && e.currency !== 'KRW').pop();
+    const abroad = list.filter(e => e.country && !isKoreaCountryName(e.country)).pop();
+    const named = Object.keys(COUNTRY_UTC_OFFSET).filter(c => !isKoreaCountryName(c) && (trip.name || '').includes(c)).sort((a,b) => (trip.name || '').indexOf(a) - (trip.name || '').indexOf(b))[0];
+    const country = (abroad && abroad.country) || named || (fx && CUR_COUNTRY[fx.currency]) || '';
+    let cur = fx ? fx.currency : Object.keys(CUR_COUNTRY).find(c => CUR_COUNTRY[c] === country);
+    if(!cur || !data.currencies.includes(cur)) cur = 'KRW';
+    return { cur, country };
+  }
+  function tripToday(trip){
+    const d = nowIn(tripLocal(trip).country).date;
+    return d;
+  }
+
+  // ---------- 하루 예산 (2026-12-27) ----------
+  // <BUDCALC> 순수 계산. 남은 돈 = 예산 − 이 여행의 지출 전부(미리 낸 숙소·날짜가 앞선 지출 포함).
+  // 하루에 써도 되는 돈 = 남은 돈 ÷ 남은 날(여행 중이면 오늘 제외, 출발 전이면 여행 전체 날수). 귀국 때 예상 = 지출 + 하루 × 남은 날.
+  function budgetCalc(b){
+    const day = s => Date.parse(s + 'T00:00:00Z') / 86400000;
+    const hasDates = !!(b.start && b.end && b.end >= b.start);
+    const total = hasDates ? day(b.end) - day(b.start) + 1 : 0;
+    const phase = !hasDates ? 'nodate' : b.today < b.start ? 'before' : b.today > b.end ? 'after' : 'during';
+    const daysLeft = phase === 'before' ? total : phase === 'during' ? day(b.end) - day(b.today) : 0;
+    const dayNo = phase === 'during' ? day(b.today) - day(b.start) + 1 : 0;
+    const left = b.budget > 0 ? b.budget - b.spent : null;
+    const perDay = left != null && daysLeft > 0 ? Math.max(0, Math.floor(left / daysLeft)) : null;
+    return { phase, total, daysLeft, dayNo, left, perDay, toStart: phase === 'before' ? day(b.start) - day(b.today) : 0 };
+  }
+  function budgetProject(b, daysLeft, perDay){ const end = b.spent + perDay * daysLeft; return { end, diff: b.budget - end }; }
+  // </BUDCALC>
+  function tripBudget(trip){
+    const list = tripExpenses(trip.id), today = tripToday(trip);
+    const input = { budget: Number(trip.budget) || 0, spent: list.reduce((s,e) => s + e.amountKrw, 0), start: trip.startDate, end: trip.endDate, today };
+    return { list, today, input, c: budgetCalc(input) };
+  }
+
+  // ---------- 오늘 ----------
+  function renderToday(){
+    const trip = currentTrip(), { list, today, input, c } = tripBudget(trip);
+    const during = c.phase === 'during';
+    const mine = during ? list.filter(e => e.date === today) : list;
+    el('todayLabel').textContent = during ? '오늘 쓴 돈' : c.phase === 'before' ? `출발까지 ${c.toStart}일 · 미리 쓴 돈` : c.phase === 'after' ? '이 여행에서 쓴 돈' : '지금까지 쓴 돈';
+    el('todayBig').textContent = won(mine.reduce((s,e) => s + e.amountKrw, 0));
+    el('spentView').textContent = won(input.spent);
+    const track = el('todayTrack');
+    track.hidden = !input.budget;
+    if(input.budget){
+      track.querySelector('b').style.width = Math.min(100, input.spent / input.budget * 100) + '%';
+      track.querySelector('b').style.background = c.left < 0 ? 'var(--warn)' : '';
+      const u = track.querySelector('u'); u.hidden = !during; if(during) u.style.left = (c.dayNo / c.total * 100) + '%';
+    }
+    el('todayLeft').textContent = c.left == null ? '' : c.left < 0 ? `${won(-c.left)} 초과` : `${won(c.left)} 남음`;
+    el('todayLeft').className = c.left < 0 ? 'ux-bad' : '';
+    const daily = el('todayDaily');
+    let msg = '';
+    if(!input.budget) msg = '예산을 정하면 <b>하루에 써도 되는 돈</b>이 나와요';
+    else if(c.phase === 'nodate') msg = '여행 날짜를 넣으면 <b>하루에 써도 되는 돈</b>이 나와요';
+    else if(c.phase === 'after') msg = c.left < 0 ? `예산보다 <b>${won(-c.left)}</b> 더 썼어요` : `예산에서 <b>${won(c.left)}</b> 남겼어요`;
+    else if(c.left <= 0) msg = c.left < 0 ? `예산을 <b>${won(-c.left)}</b> 넘겼어요` : '예산을 다 썼어요';
+    else if(!c.daysLeft) msg = `오늘이 마지막 날이에요 · <b>${won(c.left)}</b> 남음`;
+    else msg = `${during ? '내일부터' : `여행 ${c.total}일 동안`} 하루 <b>${won(c.perDay)}</b>까지 괜찮아요`;
+    daily.innerHTML = `<span>${msg}</span><span>›</span>`;
+    const rows = during ? mine.slice().sort(byTime).reverse() : list.slice().sort(byTime).reverse().slice(0, 6);
+    el('todayListLabel').textContent = during ? `오늘 지출 ${rows.length}건` : '최근 지출';
+    el('todayRows').innerHTML = rows.map(e => rowHtml(e, !during)).join('') || `<p class="ux-s">${during ? '오늘은 아직' : '아직'} 없어요. '지출 추가'를 눌러 보세요.</p>`;
+  }
+
+  // ---------- 정산 > 예산 막대 ----------
+  let budDay = null, budKey = '';   // 막대로 고른 하루 금액(저장하지 않음 — 미리 보기일 뿐)
+  function renderBudget(){
+    const trip = currentTrip(), { list, today, input, c } = tripBudget(trip), box = el('budgetPanel');
+    if(!input.budget || c.phase === 'nodate'){
+      box.innerHTML = `<div class="ux-card"><b>${!input.budget ? '아직 예산이 없어요' : '여행 날짜가 없어요'}</b><p class="ux-s">설정 › 이 여행 › 이름·기간·예산에 ${!input.budget ? '예산' : '날짜'}을 넣으면 여기서 막대를 밀어 볼 수 있어요.</p><button type="button" class="ux-b p" data-set-open="setTripInfo">${!input.budget ? '예산' : '날짜'} 넣기</button></div>`;
+      return;
+    }
+    if(!c.daysLeft){
+      const d = c.left;
+      box.innerHTML = `<div class="ux-card"><div class="ux-s">${c.phase === 'after' ? '여행이 끝났어요' : '오늘이 마지막 날이에요'}</div><div class="ux-big ${d < 0 ? 'ux-bad' : 'ux-ok'}">${won(Math.abs(d))} ${d < 0 ? '초과' : '남음'}</div><p class="ux-s">예산 ${won(input.budget)} · 쓴 돈 ${won(input.spent)}</p></div>`;
+      return;
+    }
+    const step = 1000, fit = Math.floor(c.perDay / step) * step;
+    const spentDays = list.filter(e => e.date >= trip.startDate && e.date <= today);
+    const avg = c.phase === 'during' ? Math.round(spentDays.reduce((s,e) => s + e.amountKrw, 0) / c.dayNo / step) * step : null;
+    const max = Math.max(100000, Math.ceil(Math.max(fit * 2, avg || 0) / 10000) * 10000);
+    const key = [trip.id, today, input.budget, trip.startDate, trip.endDate].join('|');
+    if(budKey !== key){ budKey = key; budDay = null; }
+    if(budDay == null || budDay > max) budDay = fit;
+    box.innerHTML = `<div class="ux-card"><div class="ux-s">${c.phase === 'during' ? '내일부터' : '여행 동안'} 하루에 이만큼 쓰면</div><div class="ux-big" id="budVal"></div>
+      <input type="range" id="budRange" aria-label="하루에 쓸 돈" min="0" max="${max}" step="${step}" value="${budDay}">
+      <div class="ux-chips" style="margin:0;"><button type="button" data-bud="${Math.floor(fit * 0.7 / step) * step}">아껴서</button>${avg ? `<button type="button" data-bud="${avg}">지금처럼</button>` : ''}<button type="button" data-bud="${fit}">예산에 딱</button></div></div>
+      <div class="ux-card" id="budOut" aria-live="polite"></div>`;
+    paintBudget(input, c);
+  }
+  function paintBudget(input, c){
+    const p = budgetProject(input, c.daysLeft, budDay);
+    el('budVal').textContent = won(budDay);
+    el('budOut').innerHTML = `<div class="ux-s">귀국할 때 예상</div><div class="ux-big ${p.diff < 0 ? 'ux-bad' : 'ux-ok'}">${won(Math.abs(p.diff))} ${p.diff < 0 ? '초과' : '남음'}</div>
+      <div class="ux-track"><b style="width:${Math.min(100, p.end / input.budget * 100)}%;${p.diff < 0 ? 'background:var(--warn)' : ''}"></b></div>
+      <div class="ux-two ux-s"><span>지금까지 ${won(input.spent)}</span><span>남은 ${c.daysLeft}일 ${won(budDay * c.daysLeft)}</span></div>
+      <div class="ux-s">예산 ${won(input.budget)} · 미리 낸 숙소·항공도 쓴 돈에 들어가요</div>`;
+  }
+  function setBudDay(v){ budDay = v; const t = tripBudget(currentTrip()); paintBudget(t.input, t.c); }
+  el('budgetPanel').addEventListener('input', e => { if(e.target.id === 'budRange') setBudDay(Number(e.target.value)); });
+  el('budgetPanel').addEventListener('click', e => { const b = e.target.closest('[data-bud]'); if(b){ el('budRange').value = b.dataset.bud; setBudDay(Number(b.dataset.bud)); } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-set-open]'); if(!b) return;
+    openDrawer(); const d = el(b.dataset.setOpen); d.open = true; d.scrollIntoView({ block:'center' });
+  });
+
+  // ---------- 지출 추가: 금액 먼저 숫자판 ----------
+  let addAuto = null;   // 자동으로 채운 날짜·시각 {date,time}: 날짜만 고치면 시각은 비운다
+  let addMoreOpen = false;
+  function syncAddForm(){   // 숨은 입력칸의 값을 숫자판 화면에 비춘다(값의 원본은 늘 입력칸)
+    const cur = el('newCurrency').value || 'KRW', raw = String(el('newAmount').value || '');
+    const [i, d] = raw.split('.');
+    el('amtView').innerHTML = `${escapeHtml((Number(i) || 0).toLocaleString('ko-KR') + (d != null ? '.' + d : ''))}<span> ${escapeHtml(curName(cur))}</span>`;
+    const local = tripLocal(currentTrip()).cur;
+    el('curSeg').innerHTML = [...new Set([local, 'KRW', cur])].map(c => `<button type="button" data-cur="${escapeHtml(c)}" aria-pressed="${c === cur}">${escapeHtml(curName(c))}</button>`).join('');
+    const cat = el('newCategory').value;
+    el('catBtns').innerHTML = data.categories.map(c => `<button type="button" data-cat="${escapeHtml(c)}" aria-pressed="${c === cat}">${escapeHtml(c)}</button>`).join('') + '<button type="button" data-cat="__addnew__">+ 새로</button>';
+    el('newItem').placeholder = `항목 이름 (비우면 "${cat}")`;
+    el('fxRow').classList.toggle('need', cur !== 'KRW' && !(data.lastFxRate[cur] > 0));
+    const date = el('newDate').value, country = el('newCountry').value, city = el('newCity').value;
+    if(addAuto && date !== addAuto.date && el('newTime').value === addAuto.time) el('newTime').value = '';
+    const item = el('newItem').value.trim();
+    el('addWhen').innerHTML = `<span>${[date ? date.slice(5).replace('-', '.') : '날짜 없음', el('newTime').value, country, city, item].filter(Boolean).map(escapeHtml).join(' · ')}</span><b>${addMoreOpen ? '접기' : '고치기'}</b>`;
+    el('addMore').hidden = !addMoreOpen;
+    el('addExpenseModal').classList.toggle('more', addMoreOpen);
+    el('addMoreBtn').setAttribute('aria-expanded', addMoreOpen);
+    el('addMoreBtn').textContent = addMoreOpen ? '간단히' : '자세히';
+    const keys = CUR_NO_DECIMAL.includes(cur) ? ['00','0','⌫'] : ['00','0','.','⌫'];
+    if(el('amtKeys').dataset.k !== keys.join()){
+      el('amtKeys').dataset.k = keys.join();
+      el('amtKeys').innerHTML = ['1','2','3','4','5','6','7','8','9'].map(k => `<button type="button" data-key="${k}">${k}</button>`).join('')
+        + keys.map(k => `<button type="button" data-key="${k}"${keys.length === 4 ? ' class="q"' : ''}${k === '⌫' ? ' aria-label="지우기"' : ''}>${k === '⌫' ? '<svg class="ux-i" aria-hidden="true"><use href="#i-back"/></svg>' : k}</button>`).join('');
+    }
+  }
+  function amtKey(k){
+    let v = String(el('newAmount').value || '');
+    if(k === '⌫') v = v.slice(0, -1);
+    else if(k === '.'){ if(!v.includes('.')) v = (v || '0') + '.'; }
+    else { const next = (v + k).replace(/^0+(?=\d)/, ''); const [i, d] = next.split('.'); if(i.length <= 9 && (d || '').length <= 2) v = next; }
+    el('newAmount').value = v;
+    updateFxPreview();
+  }
+  function fillAddDefaults(){   // 새로 열 때만: 현지 통화·국가·최근 도시·현지 날짜와 시각
+    const trip = currentTrip(), local = tripLocal(trip);
+    pendingKstDateTime = null;
+    if(local.country && data.countries.includes(local.country)) el('newCountry').value = local.country;
+    renderCityOptions();
+    const now = nowIn(local.country), inTrip = trip.startDate && trip.endDate && now.date >= trip.startDate && now.date <= trip.endDate;
+    const recent = tripExpenses(trip.id).filter(e => e.date <= now.date && e.country === el('newCountry').value && e.city && (!trip.startDate || e.date >= trip.startDate)).sort(byTime).pop();
+    el('newCity').value = inTrip && recent && (data.citiesByCountry[recent.country] || []).includes(recent.city) ? recent.city : '';
+    if(trip.startDate && trip.endDate && !inTrip){ el('newTime').value = ''; addAuto = null; }
+    else { el('newDate').value = now.date; el('newTime').value = now.time; addAuto = now; }
+    el('newCurrency').value = local.cur; el('newFxRate').value = ''; toggleFxRow();
+    addMoreOpen = false; el('smsBox').hidden = true;
+  }
+  const addFormEmpty = () => !Number(el('newAmount').value) && !pendingReceiptDataUrl && ['newItem','newMemo','newPlaceName','newPlaceAddr','smsPasteInput'].every(id => !el(id).value.trim());
+  el('amtKeys').addEventListener('click', e => { const b = e.target.closest('[data-key]'); if(b) amtKey(b.dataset.key); });
+  el('catBtns').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if(!b) return; el('newCategory').value = b.dataset.cat; el('newCategory').dispatchEvent(new Event('change')); syncAddForm(); });
+  el('curSeg').addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if(!b) return; el('newCurrency').value = b.dataset.cur; el('newCurrency').dispatchEvent(new Event('change')); });
+  function toggleAddMore(){ addMoreOpen = !addMoreOpen; syncAddForm(); if(addMoreOpen) el('addMore').scrollIntoView({ block:'nearest' }); }
+  el('addMoreBtn').addEventListener('click', toggleAddMore);
+  el('addWhen').addEventListener('click', toggleAddMore);
+  el('smsOpenBtn').addEventListener('click', () => { const b = el('smsBox'); b.hidden = !b.hidden; if(!b.hidden){ b.scrollIntoView({ block:'nearest' }); el('smsPasteInput').focus(); } });
+  el('newCountry').addEventListener('change', () => {   // 날짜·시각을 직접 고치지 않았으면 고른 국가의 시각으로
+    if(addAuto && el('newDate').value === addAuto.date && el('newTime').value === addAuto.time){ addAuto = nowIn(el('newCountry').value); el('newDate').value = addAuto.date; el('newTime').value = addAuto.time; }
+  });
+  el('addMore').addEventListener('input', () => syncAddForm());
+  el('addMore').addEventListener('change', () => syncAddForm());
+  document.addEventListener('keydown', e => {   // 키보드가 있는 기기에서는 숫자를 바로 쳐도 된다
+    if(!el('addExpenseModal').classList.contains('show') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if(e.key === 'Escape'){ closeAddExpenseModal(); return; }
+    const k = e.key === 'Backspace' ? '⌫' : e.key;
+    if(/^[0-9⌫]$/.test(k) || (k === '.' && !CUR_NO_DECIMAL.includes(el('newCurrency').value))){ e.preventDefault(); amtKey(k); }
+  });
+
+  // ---------- 여행 다시보기 (여행길) ----------
+  // 도시 이름만 적힌 지출도 지도에 놓을 수 있게 하는 대략의 도시 위치. 여기 없으면 그 도시에서 주소가 있는 지출의 위치를 쓴다.
+  const CITY_LATLNG = { '콜롬보':[6.927,79.861], '네곰보':[7.209,79.836], '캔디':[7.291,80.634], '시기리야':[7.957,80.760], '담불라':[7.857,80.652], '누와라엘리야':[6.950,80.789], '엘라':[6.867,81.047],
+    '갈레':[6.033,80.217], '골':[6.033,80.217], '미리사':[5.948,80.458], '벤토타':[6.421,80.000], '히카두와':[6.139,80.105], '웰리가마':[5.975,80.429], '트링코말리':[8.587,81.215], '아누라다푸라':[8.311,80.404], '폴론나루와':[7.940,81.003], '하푸탈레':[6.766,80.951], '우나와투나':[6.010,80.249], '탕갈레':[6.024,80.797],
+    '런던':[51.507,-0.128], '에든버러':[55.953,-3.188], '바르셀로나':[41.387,2.170], '마드리드':[40.417,-3.704], '세비야':[37.389,-5.984], '그라나다':[37.177,-3.599] };
+  function expenseCoord(e){
+    if(isKoreaCountryName(e.country)) return null;
+    let c = e.placeAddr ? extractLatLngFromAddr(e.placeAddr) : null;
+    if(!c && e.placeAddr){ const k = data.placeAddrCoords[e.placeAddr]; if(k && k.lat != null) c = { lat: k.lat, lng: k.lng }; }
+    return c && !isKoreaLatLng(c.lat, c.lng) ? c : null;
+  }
+  function cityCoords(list){   // 도시 → 좌표(주소가 있는 지출 우선, 없으면 위 표)
+    const out = {};
+    list.forEach(e => { const city = getCityForExpense(e); if(!city || out[city]) return; const c = expenseCoord(e); if(c) out[city] = c; });
+    list.forEach(e => { const city = getCityForExpense(e); if(city && !out[city] && CITY_LATLNG[city] && !isKoreaCountryName(e.country)) out[city] = { lat: CITY_LATLNG[city][0], lng: CITY_LATLNG[city][1] }; });
+    return out;
+  }
+  let play = { step: 0, timer: 0, list: [], pos: [], marker: null };
+  function playStop(){ clearInterval(play.timer); play.timer = 0; }
+  function playHtml(){ return `<div class="ux-card"><div class="ux-s" id="playWhen"></div><div class="ux-big" id="playTotal"></div><div class="ux-s" id="playItem" style="min-height:1.6em;"></div>
+    <input type="range" id="playRange" aria-label="여행 시점" min="1" max="${play.list.length}"><button type="button" class="ux-b p" id="playBtn"></button><div id="playBars" style="margin-top:8px;"></div></div>`; }
+  function playInit(list){
+    playStop();
+    const cc = cityCoords(list);
+    play.list = list.slice().sort(byTime);
+    let last = null;
+    play.pos = play.list.map(e => { const p = expenseCoord(e) || cc[getCityForExpense(e)] || null; if(p) last = p; return last; });
+    play.step = play.list.length; play.marker = null;
+  }
+  function playPaint(){
+    const N = play.list.length; if(!N || !el('playRange')) return;
+    const used = play.list.slice(0, play.step), e = used[used.length - 1], trip = currentTrip();
+    const before = trip.startDate && e.date < trip.startDate;
+    el('playRange').value = play.step;
+    el('playWhen').textContent = [before ? '출발 전' : dayInfo(trip, e.date).label, e.date.slice(5).replace('-', '.'), getCityForExpense(e) || e.country].filter(Boolean).join(' · ');
+    el('playTotal').textContent = won(used.reduce((s,x) => s + x.amountKrw, 0));
+    el('playItem').textContent = `${e.time ? e.time + ' ' : ''}${e.item} +${won(e.amountKrw)}`;
+    el('playBtn').textContent = play.timer ? '멈춤' : '여행 다시보기 재생';
+    const all = {}; play.list.forEach(x => { all[x.category] = (all[x.category] || 0) + x.amountKrw; });
+    const now = {}; used.forEach(x => { now[x.category] = (now[x.category] || 0) + x.amountKrw; });
+    const max = Math.max(1, ...Object.values(all));
+    el('playBars').innerHTML = Object.keys(all).sort((a,b) => all[b] - all[a]).map(c => `<div class="ux-bar sm"><span>${escapeHtml(c)}</span><span class="ux-track"><b style="width:${Math.max(0, (now[c] || 0) / max * 100)}%"></b></span><span>${won(now[c] || 0)}</span></div>`).join('');
+    const p = play.pos[play.step - 1];
+    if(rcMap && p){
+      if(!play.marker) play.marker = L.marker([p.lat, p.lng], { icon: L.divIcon({ className:'rc-play-icon', html:'<div class="rc-play-dot"></div>', iconSize:[22,22], iconAnchor:[11,11] }), zIndexOffset: 2000, interactive: false }).addTo(rcMap);
+      const dot = play.marker.getElement(); if(dot) dot.classList.toggle('rc-moving', !!play.timer);
+      play.marker.setLatLng([p.lat, p.lng]);
+      if(!rcMap.getBounds().contains([p.lat, p.lng])) rcMap.panTo([p.lat, p.lng]);
+    }
+  }
+  function playToggle(){
+    if(play.timer){ playStop(); playPaint(); return; }
+    const N = play.list.length;
+    if(play.step >= N) play.step = 1;
+    if(N > 1) play.timer = setInterval(() => {
+      if(!el('playRange')){ playStop(); return; }
+      play.step = Math.min(N, play.step + 1);
+      if(play.step >= N) playStop();
+      playPaint();
+    }, Math.max(150, Math.min(700, 25000 / N)));   // 지출이 많아도 30초 안팎에 끝나게
+    playPaint();
+  }
+  el('recapTabPanel').addEventListener('click', e => { if(e.target.closest('#playBtn')) playToggle(); });
+  el('recapTabPanel').addEventListener('input', e => { if(e.target.id === 'playRange'){ playStop(); play.step = Number(e.target.value); playPaint(); } });
 
   // ---------- 해외 카드 문자 자동 등록 (2026-12-23) ----------
   // 폰 카드 문자 → 머니트레일 서버(?action=cardTravel, 읽기 전용) → 여행 기간 안의 해외 결제만 지출로 등록.
@@ -5066,7 +5220,7 @@
     return { added, waiting };
   }
   // 입력·수정 중에는 화면을 다시 그리지 않는다(치던 내용이 사라짐)
-  function cardUiBusy(){ return el('addExpenseModal').classList.contains('show') || el('drawer').classList.contains('show') || bulkMode || editingNoteDays.size > 0 || !!document.querySelector('#dayGroups [data-cancel]'); }
+  function cardUiBusy(){ return el('addExpenseModal').classList.contains('show') || el('drawer').classList.contains('show') || bulkMode || editingNoteDays.size > 0 || !!document.querySelector('.erow.editmode [data-cancel]'); }
   async function cardFetch(force){
     const conn = cardConn(), range = cardRange() || (force ? cardNextRange() : null);
     if(!conn || !range){ renderCardSms(); return conn ? '지금은 받아 볼 여행 기간이 아니에요' : '머니트레일 연결이 없어요'; }
@@ -5123,11 +5277,12 @@
     const pend = st.pending;
     const today = todayStr();
     const noConn = !cardConn() && data.trips.some(t => t.startDate && today >= t.startDate && today <= t.endDate);
+    document.querySelector('#uxNav [data-go="today"]').classList.toggle('dot', pend.length > 0);
     if(!auto.length && !pend.length && !noConn){ box.style.display = 'none'; box.innerHTML = ''; return; }
     const when = x => `${x.date.slice(5).replace('-','.')}${x.time ? ' ' + x.time : ''}`;
     const btn = (act, id, label) => `<button type="button" class="toolbtn" data-card-act="${act}" data-card-id="${escapeHtml(id)}">${label}</button>`;
-    let html = '<div class="cs-title">💳 새 해외 결제</div>';
-    if(noConn) html += '<div class="cs-row"><div class="cs-sub">머니트레일 연결이 없어 카드 문자를 받지 못해요. ⚙ 설정 → "해외 카드 문자 자동 등록"을 확인해 주세요.</div></div>';
+    let html = '<div class="cs-title">확인할 해외 결제</div>';
+    if(noConn) html += '<div class="cs-row"><div class="cs-sub">머니트레일 연결이 없어 카드 문자를 받지 못해요. 설정 › 해외 카드 문자 자동 등록을 확인해 주세요.</div><div class="cs-btns"><button type="button" class="toolbtn" data-set-open="setCardSms">설정 열기</button></div></div>';
     pend.forEach(p => {
       const head = `<div class="cs-main"><b>${escapeHtml(p.merch || '가게 이름 없음')}</b><span class="tabular">${escapeHtml(cardMoney(p.cur, p.amt))}</span></div>`;
       if(p.cancel){
@@ -5198,7 +5353,7 @@
     const lines = [conn ? (conn.from === 'mylife' ? '연결: 마이라이프의 머니트레일 연결을 함께 써요' : '연결: 직접 입력한 주소') : '연결 없음 — 마이라이프에서 연결했거나, 아래에 직접 입력해 주세요'];
     lines.push(range ? `받는 기간: ${range.from} ~ ${range.to}` : next ? `받는 기간: ${next.from} ~ ${next.to} (출발 전날부터 자동)` : '여행 날짜를 넣어 두면 그 기간에 자동으로 받아요');
     if(cfg.at) lines.push('마지막 확인: ' + new Date(cfg.at).toLocaleString('ko-KR'));
-    if(cfg.err) lines.push('⚠ ' + cfg.err);
+    if(cfg.err) lines.push('' + cfg.err);
     n.innerHTML = lines.map(escapeHtml).join('<br>');
   }
   el('cardSmsFetchBtn').addEventListener('click', async () => {
@@ -5219,6 +5374,7 @@
 
   // ---------- init ----------
   render();
+  uxGo('today');
 })();
 </script>
 </body>
