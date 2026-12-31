@@ -1,7 +1,9 @@
-name: PR 자동 검사 (문법 오류만 실패)
+name: PR 자동 검사
 
 # 2026-11-15 도입(제안서 5번). PR이 열리거나 갱신될 때 문법·DOM id·버전·토큰 노출을 확인해
-# 결과를 Checks 탭 요약에 남긴다. 문법 오류만 실패(❌), 그 밖은 경고.
+# 결과를 Checks 탭 요약에 남긴다. 문법 오류면 실패(❌ — 실패한 PR은 합치지 않음), 그 외는 경고만.
+# 2026-12-31: 검사기(check.mjs)를 머니트레일·바디·마이라이프·스윙노트와 같은 파일로 맞추고, 맨 위 폴더에서 실행.
+#   예전엔 .github/pr-check 안에서 실행해 index.html을 못 찾고 검사를 건너뛴 채 ✅가 났다 → selftest.mjs가 재발을 막는다.
 on:
   pull_request:
     branches: [main]
@@ -20,7 +22,9 @@ jobs:
         with:
           node-version: '20'
       - name: PR 자동 검사 실행
-        working-directory: .github/pr-check
-        run: node check.mjs
+        run: node .github/pr-check/check.mjs
         env:
           BASE_REF: origin/${{ github.base_ref }}
+      - name: 검사기 자체 점검
+        if: always()
+        run: node .github/pr-check/selftest.mjs
