@@ -1110,8 +1110,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2026-12-27-b';
+  const APP_BUILD = '2027-01-02-a';
   const CHANGELOG = [
+    { date: '2027-01-02', note: '출국 전 총점검에서 나온 15가지를 고침. ① 달러로 한 번 내도 다음 지출은 현지 통화(루피)로 시작, 이 여행에서 쓴 통화는 단추로 계속 보임 ② 영수증 사진: 소계·품목 수 대신 총액, 일/월/년 날짜, 영수증에 찍힌 현지 시각을 읽음 ③ 여러 장 등록에 저장 환율·여행 국가를 채우고, 빈칸이 있는 것은 창에 남겨 둠 ④ 여행 국가가 국가 목록에 없으면 자동으로 넣음 ⑤ 백업 도중이나 저장 직후 닫은 지출도 이어서 백업, 아직 못 보낸 것은 "백업 대기 중"으로 표시 ⑥ 신호가 약하면 4초 뒤 저장해 둔 화면으로 열림 ⑦ 지난 지출을 고쳐도 저장 환율은 그대로 ⑧ 여행 첫 결제가 달러여도 여행 국가로 등록 ⑨ 목록에서 지운 통화·국가를 쓴 지출도 수정할 때 값이 안 바뀜 ⑩ 이름을 고친 지출도 취소 문자와 짝을 맞춤 ⑪ 고른 여행을 기억 ⑫ 바뀐 것이 없으면 백업을 다시 보내지 않음 ⑬ 새 버전 확인용 사본이 쌓이지 않음 ⑭ 사진 저장소가 한 번 안 열려도 영수증 사진을 지우지 않음 ⑮ 싱가포르 달러 등 다른 통화 문자도 붙여넣기로 읽음.' },
     { date: '2026-12-27', note: '앱 아이콘을 머니트레일과 같은 스타일의 여행길 핀으로 바꿨어요(흰 바탕·파란 선).' },
     { date: '2026-12-27', note: '화면을 새로 짰어요(저장 형식·원화 환산·백업·카드 문자 규칙은 그대로). ① 메뉴 4개(오늘·내역·여행길·정산)와 가운데 지출 추가, 머니트레일과 같은 색·카드·선 아이콘, 접는 폰의 접은·펼친 화면에 맞춘 배치 ② 지출 추가는 금액 먼저: 현지 통화로 시작하고 숫자판·카테고리·저장이면 끝(항목 이름을 비우면 카테고리 이름, 날짜·시각은 현지 시간) ③ 정산의 하루 예산 막대, 여행길의 여행 다시보기, 통계 막대를 누르면 그 지출만 보기. 저장·삭제 직후 되돌리기 추가. "날짜 최신순" 정렬이 오래된 순으로 나오던 것도 고침.' },
     { date: '2026-12-24', note: '저장 기록이 없는 새 기기·브라우저에서 처음 열 때 화면 오류가 나던 것을 고침.' },
@@ -1446,7 +1447,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(d.trash) out.trash = d.trash.map(t => t.expenses ? Object.assign({}, t, { expenses: t.expenses.map(light) }) : t);
     return out;
   }
-  function serializeForStorage(d){ return JSON.stringify(photoDb ? stripPhotos(d) : d); }
+  // 사진 저장소를 못 열었을 때도, 아직 못 붙인 사진의 표시는 남긴다(표시가 지워지면 다음에 열 때 사진까지 지워짐)
+  function keepPhotoMarks(d){
+    if(!pendingPhotoIds.size) return d;
+    const mark = e => !e.receipt && pendingPhotoIds.has(e.id) ? Object.assign({}, e, { receipt: PHOTO_MARK }) : e;
+    const out = Object.assign({}, d, { expenses: (d.expenses || []).map(mark) });
+    if(d.trash) out.trash = d.trash.map(t => t.expenses ? Object.assign({}, t, { expenses: t.expenses.map(mark) }) : t);
+    return out;
+  }
+  function serializeForStorage(d){ return JSON.stringify(photoDb ? stripPhotos(d) : keepPhotoMarks(d)); }
   let photoSyncBusy = false, photoSyncAgain = false;
   async function syncPhotosToDb(d){   // 메모리의 사진과 저장소를 맞춘다(새 사진 넣기, 없어진 사진 지우기)
     if(!photoDb || !photosReady) return;
@@ -1467,8 +1476,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(photoSyncAgain){ photoSyncAgain = false; syncPhotosToDb(data); }
   }
   async function initPhotoStore(){
-    const db = await idbOpen();
-    if(!db){ photosReady = true; return; }   // 예전 방식 유지
+    let db = null;
+    for(let i = 0; i < 3 && !db; i++){ if(i) await new Promise(r => setTimeout(r, 400)); db = await idbOpen(); }
+    if(!db){ photosReady = true; photoMissNote(); return; }   // 예전 방식 유지
     photoDb = db;
     try{
       const got = await new Promise((resolve, reject) => {
@@ -1488,8 +1498,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       if(allIn){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(stripPhotos(data))); }catch(e){} }
       else { photoDb = null; }   // 옮기지 못했으면 예전 방식 그대로(사진을 잃지 않는 쪽)
       if(attached) render();
-    }catch(e){ console.warn('photo store init failed', e); photoDb = null; pendingPhotoIds.clear(); photosReady = true; }
+    }catch(e){ console.warn('photo store init failed', e); photoDb = null; photosReady = true; photoMissNote(); }
   }
+  function photoMissNote(){ if(pendingPhotoIds.size) showToast('영수증 사진을 불러오지 못했어요. 사진은 그대로 있으니 앱을 완전히 닫았다 다시 열어 주세요'); }
   function whenPhotosReady(){
     return new Promise(resolve => { const tick = () => photosReady ? resolve() : setTimeout(tick, 60); tick(); });
   }
@@ -1533,9 +1544,12 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       try{ if(window.AppErrLog) window.dispatchEvent(new ErrorEvent('error', { message: '저장 실패(저장공간 초과 가능): ' + (e && e.name || e) })); }catch(x){}
     }
     syncPhotosToDb(d);
-    if(d.settings && d.settings.autoBackup && d.settings.driveUrl){
-      clearTimeout(autoBackupTimer);
-      autoBackupTimer = setTimeout(() => { backupToDrive(true); }, 1500);
+    if(d.settings && d.settings.driveUrl){
+      markUnsent();
+      if(d.settings.autoBackup){
+        clearTimeout(autoBackupTimer);
+        autoBackupTimer = setTimeout(() => { autoBackupTimer = null; backupToDrive(true); }, 1500);
+      }
     }
   }
 
@@ -1699,7 +1713,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     }
   }
   // 통화를 바꾸면 이전 통화의 환율이 칸에 남지 않게 비운 뒤, 새 통화의 저장 환율을 채운다
-  el('newCurrency').addEventListener('change', () => { el('newFxRate').value = ''; toggleFxRow(); });
+  el('newCurrency').addEventListener('change', () => {
+    el('newFxRate').value = '';
+    const cur = el('newCurrency').value, native = CUR_COUNTRY[cur];   // 여행 국가를 아직 모를 때만: 통화로 국가를 맞춘다(여러 나라가 쓰는 달러·유로 제외)
+    if(native && cur !== 'USD' && cur !== 'EUR' && !pendingSmsId && !tripLocal(currentTrip()).known && el('newCountry').value !== native){
+      cardEnsureCurCountry(cur, native); renderCountryOptions();
+      el('newCountry').value = native; el('newCountry').dispatchEvent(new Event('change'));
+    }
+    toggleFxRow();
+  });
   el('newAmount').addEventListener('input', updateFxPreview);
   el('newFxRate').addEventListener('input', updateFxPreview);
 
@@ -2334,18 +2356,19 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   }
 
   // ---------- 트립 이동/추가/삭제 ----------
-  el('tripPick').addEventListener('change', e => { data.currentTripId = e.target.value; uxDay = 'all'; render(); });
+  function selectTrip(id){ data.currentTripId = id; uxDay = 'all'; persistOnly(data); render(); }   // 고른 여행은 이 기기에 바로 기억(백업은 하지 않음)
+  el('tripPick').addEventListener('change', e => selectTrip(e.target.value));
   el('prevTrip').addEventListener('click', () => {
     const idx = data.trips.findIndex(t=>t.id===data.currentTripId);
-    if(idx > 0){ data.currentTripId = data.trips[idx-1].id; uxDay = 'all'; render(); }
+    if(idx > 0) selectTrip(data.trips[idx-1].id);
   });
   el('nextTrip').addEventListener('click', () => {
     const idx = data.trips.findIndex(t=>t.id===data.currentTripId);
-    if(idx < data.trips.length-1){ data.currentTripId = data.trips[idx+1].id; uxDay = 'all'; render(); }
+    if(idx < data.trips.length-1) selectTrip(data.trips[idx+1].id);
   });
   el('tripList').addEventListener('click', e => {
     const id = e.target.dataset.gotoTrip;
-    if(id){ data.currentTripId = id; uxDay = 'all'; render(); closeDrawer(); }
+    if(id){ selectTrip(id); closeDrawer(); }
   });
   el('addTripBtn').addEventListener('click', () => {
     const name = el('newTripName').value.trim();
@@ -2433,6 +2456,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   });
 
   // ---------- 카드 승인 문자 붙여넣기 자동인식 (해외승인 포함) ----------
+  const FX_CODES = 'USD|EUR|GBP|JPY|CNY|LKR|SGD|MYR|THB|VND|HKD|TWD|IDR|PHP|INR|AED|QAR|AUD|NZD|CAD|CHF';
   function parseSmsExpense(text){
     const rawText = text || '';
     const t = rawText.replace(/\s+/g, ' ').trim();
@@ -2447,15 +2471,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     // 통화코드 탐지 (해외승인: "USD 45.00" 형태, 국민카드처럼 "10.36(EUR)"처럼 금액이 앞에 오는 형태,
     // 신한카드처럼 "17.20 유로"처럼 통화코드 대신 한글 통화명이 오는 형태 등)
     let currency = null, foreignAmount = null;
-    let fxm = t.match(/\b(USD|EUR|GBP|JPY|CNY|LKR)\s*([\d][\d,.]*)/i);
+    let fxm = t.match(new RegExp('\\b(' + FX_CODES + ')\\s*([\\d][\\d,.]*)', 'i'));
     if(fxm){ currency = fxm[1].toUpperCase(); foreignAmount = parseFloat(fxm[2].replace(/,/g,'')); }
     else {
-      fxm = t.match(/([\d][\d,.]*)\s*\(\s*(USD|EUR|GBP|JPY|CNY|LKR)\s*\)/i);
+      fxm = t.match(new RegExp('([\\d][\\d,.]*)\\s*\\(?\\s*(' + FX_CODES + ')\\b', 'i'));
       if(fxm){ foreignAmount = parseFloat(fxm[1].replace(/,/g,'')); currency = fxm[2].toUpperCase(); }
     }
     if(!fxm){
-      const KOREAN_CURRENCY_WORDS = { '유로':'EUR', '달러':'USD', '파운드':'GBP', '위안화':'CNY', '위안':'CNY', '엔':'JPY', '스리랑카루피':'LKR', '루피':'LKR' };
-      const kwm = t.match(/([\d][\d,.]*)\s*(유로|달러|파운드|위안화|위안|엔|스리랑카루피|루피)/);
+      const KOREAN_CURRENCY_WORDS = { '싱가포르달러':'SGD', '홍콩달러':'HKD', '호주달러':'AUD', '대만달러':'TWD', '링깃':'MYR', '바트':'THB', '디르함':'AED', '루피아':'IDR', '인도루피':'INR', '유로':'EUR', '달러':'USD', '파운드':'GBP', '위안화':'CNY', '위안':'CNY', '엔':'JPY', '스리랑카루피':'LKR', '루피':'LKR' };
+      const kwm = t.match(/([\d][\d,.]*)\s*(싱가포르달러|홍콩달러|호주달러|대만달러|링깃|바트|디르함|루피아|인도루피|유로|달러|파운드|위안화|위안|엔|스리랑카루피|루피)/);
       if(kwm){ foreignAmount = parseFloat(kwm[1].replace(/,/g,'')); currency = KOREAN_CURRENCY_WORDS[kwm[2]]; }
     }
 
@@ -2477,10 +2501,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       if(nonAccum.length) krwAmount = parseInt(nonAccum[0][1].replace(/,/g,''), 10);
     }
 
+    if(!krwAmount && !foreignAmount){
+      m = t.match(/\bKRW\s*([\d,]{3,})/i);
+      if(m){ krwAmount = parseInt(m[1].replace(/,/g,''), 10); }
+    }
+
     // 날짜 MM/DD
     let date = null;
     const dm = t.match(/(\d{1,2})\/(\d{1,2})(?:\s+\d{1,2}:\d{2})?/);
-    if(dm){
+    if(dm && Number(dm[1]) >= 1 && Number(dm[1]) <= 12 && Number(dm[2]) >= 1 && Number(dm[2]) <= 31){
       const mm = dm[1].padStart(2,'0'), dd = dm[2].padStart(2,'0');
       const now = new Date();
       let year = now.getFullYear();
@@ -2528,14 +2557,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(parsed.date) el('newDate').value = parsed.date;
     if(parsed.item) el('newItem').value = parsed.item;
     if(parsed.category) el('newCategory').value = parsed.category;
-    if(parsed.time) el('newTime').value = parsed.time;
+    if(parsed.time || parsed.localTime) el('newTime').value = parsed.time || parsed.localTime;
 
     // 카드승인 문자/캡처의 날짜·시각은 한국시간 기준이므로, 국가가 선택되어 있으면(또는 이후 선택하면)
     // 현지시각으로 자동 환산되도록 표시해둔다.
-    if(parsed.time) addAuto = null;
+    if(parsed.time || parsed.localTime) addAuto = null;
     pendingKstDateTime = (parsed.date && parsed.time) ? { date: parsed.date, time: parsed.time } : null;
     const tzResult = applyTimezoneConversion(true);
 
+    if(parsed.currency && parsed.foreignAmount && !data.currencies.includes(parsed.currency)){ cardEnsureCurCountry(parsed.currency, ''); renderCurrencyOptions(); }
     if(parsed.currency && data.currencies.includes(parsed.currency)){
       if(el('newCurrency').value !== parsed.currency) el('newFxRate').value = '';
       el('newCurrency').value = parsed.currency;
@@ -2666,48 +2696,62 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     const t = (text || '').replace(/\r/g, '');
     if(!t.trim()) return null;
 
-    // 통화 심볼/코드로 통화 추정
-    let currency = null;
-    if(/LKR|රු|\bRs\.?\s*\d/i.test(t)) currency = 'LKR';
-    else if(/[£]|GBP/i.test(t)) currency = 'GBP';
-    else if(/[€]|EUR/i.test(t)) currency = 'EUR';
-    else if(/[₩]|KRW|원(?!\S)/.test(t)) currency = 'KRW';
-    else if(/USD|\$/.test(t)) currency = 'USD';
+    // 통화: 합계 줄에 적힌 것이 먼저, 없으면 영수증 전체에서
+    const curOf = x => /LKR|රු|\bRs\.?\s*\d/i.test(x) ? 'LKR' : /[£]|GBP/i.test(x) ? 'GBP' : /[€]|EUR/i.test(x) ? 'EUR' : /[₩]|KRW|원(?!\S)/.test(x) ? 'KRW'
+      : (x.match(/\b(SGD|MYR|THB|INR|AED|QAR|JPY|CNY|AUD)\b/) || [])[1] || (/USD|\$/.test(x) ? 'USD' : null);
+    // 금액 글자 → 숫자. "1,234.56"과 "1.234,56"·"12,50"(쉼표가 소수점) 둘 다 읽는다
+    const toNum = x => { x = x.replace(/[.,]+$/, ''); return parseFloat(/,\d{1,2}$/.test(x) && !/\.\d{1,2}$/.test(x) ? x.replace(/\./g, '').replace(',', '.') : x.replace(/,/g, '')); };
+    const numsIn = x => [...x.matchAll(/(\d[\d,.]*)\s*(%)?/g)].filter(q => !q[2]).map(q => toNum(q[1])).filter(v => v > 0);
 
-    // "합계/총액/TOTAL" 라벨 근처 금액 우선 — "SUBTOTAL"의 부분일치(total)는 제외하고,
-    // 같은 라벨이 여러 번 나오면(소계→서비스료→총액 순 등) 마지막에 나오는 것을 최종 합계로 신뢰한다.
-    let amount = null;
-    const labelRe = /(?<!sub)(합계|총액|total\s*due|grand\s*total|amount\s*due|total)[^\d\n]{0,40}([\d][\d,\.]*)/gi;
-    const labelMatches = [...t.matchAll(labelRe)];
-    if(labelMatches.length){ amount = parseFloat(labelMatches[labelMatches.length-1][2].replace(/,/g,'')); }
-    if(!amount){
-      // 라벨을 못 찾은 경우의 보조 추정: 퍼센트(할인율/서비스요율)나 "#"로 시작하는
-      // 일련번호·테이블번호·인원수 등은 금액이 아니므로 제외하고, 남은 숫자 중 최댓값을 사용
-      const nums = [];
-      const numRe = /[£€$₩]?\s*(\d{1,3}(?:[,\.]\d{3})*(?:\.\d{1,2})?)\s*(원|%)?/g;
-      let nm;
-      while((nm = numRe.exec(t))){
-        if(nm[2] === '%') continue;
-        const before = t.slice(Math.max(0, nm.index - 3), nm.index);
-        if(/#\s*$/.test(before)) continue;
-        const val = parseFloat(nm[1].replace(/,/g,''));
-        if(!isNaN(val) && val > 0) nums.push(val);
-      }
-      if(nums.length) amount = Math.max(...nums);
+    // 합계 금액: 줄마다 본다. 소계·품목 수·할인·세금·받은 돈·거스름돈 줄은 합계가 아니다.
+    // "총액·grand total·amount due" 같은 확실한 이름이 먼저, 없으면 "total·합계" 중 마지막 줄.
+    const rows = t.split('\n').map(l => l.trim()).filter(Boolean);
+    const NOT_TOTAL = /sub\s*-?\s*total|소계|total\s*(?:no\.?\s*(?:of\s*)?|number\s*(?:of\s*)?|of\s*)?(?:items?|qty|quantity|pcs|pieces|units?|savings?|saved|discounts?|tax|vat|points?|pax|guests?|cash|tender(?:ed)?|change)\b/i;
+    const STRONG = /총\s*액|결제\s*금액|받을\s*금액|grand\s*total|amount\s*(?:due|payable)|total\s*(?:due|payable)/i;
+    const pick = re => {
+      let hit = null;
+      rows.forEach((l, k) => {
+        const m = l.match(re); if(!m || NOT_TOTAL.test(l)) return;
+        let v = numsIn(l.slice(m.index + m[0].length)), src = l;
+        if(!v.length && /^[^\d]{0,8}\d[\d,.]*\s*\S{0,3}$/.test(rows[k + 1] || '')){ src = l + ' ' + rows[k + 1]; v = numsIn(rows[k + 1]); }   // 금액이 다음 줄에 있는 경우
+        if(v.length) hit = { amount: v[v.length - 1], src };
+      });
+      return hit;
+    };
+    const total = pick(STRONG) || pick(/합\s*계|total/i);
+    let amount = total ? total.amount : null;
+    if(!amount){   // 합계 이름을 못 찾으면: 날짜·시각·번호·받은 돈 줄을 뺀 숫자 중 가장 큰 값(통화 표시가 붙은 숫자가 있으면 그중에서)
+      const body = rows.filter(l => !NOT_TOTAL.test(l) && !/cash|change|tender|balance|tel|phone|invoice|receipt|order|table|check|bill\s*no|#\s*\d/i.test(l))
+        .map(l => l.replace(/\d{1,4}[-.\/]\d{1,2}[-.\/]\d{1,4}/g, ' ').replace(/\d{1,2}:\d{2}(?::\d{2})?/g, ' '));
+      const marked = body.filter(l => curOf(l)).flatMap(numsIn), all = body.flatMap(numsIn).filter(v => v < 1e8);
+      const pool = marked.length ? marked : all;
+      if(pool.length) amount = Math.max(...pool);
+    }
+    let currency = (total && curOf(total.src)) || curOf(t);
+    if(!currency && !/합\s*계|총\s*액|부가세|영수증/.test(t)){   // 통화 표시가 없는 해외 영수증은 여행지 통화로
+      const local = tripLocal(currentTrip()).cur;
+      if(local !== 'KRW') currency = local;
     }
 
-    // 날짜: YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY, DD.MM.YYYY 등 폭넓게 시도
+    // 날짜: YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY, 13 Jan 2027 등. 일·월이 헷갈리면 여행 날짜 안에 드는 쪽
+    const mk = (y, m, d) => { y = Number(y); m = Number(m); d = Number(d); if(y < 100) y += 2000; const x = new Date(Date.UTC(y, m - 1, d)); return m >= 1 && m <= 12 && x.getUTCDate() === d ? x.toISOString().slice(0, 10) : null; };
     let date = null;
     let dm = t.match(/(20\d{2})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
-    if(dm){
-      date = `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`;
-    } else {
-      dm = t.match(/(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})/);
-      if(dm){
-        let yy = dm[3].length === 2 ? `20${dm[3]}` : dm[3];
-        date = `${yy}-${dm[2].padStart(2,'0')}-${dm[1].padStart(2,'0')}`;
-      }
+    if(dm) date = mk(dm[1], dm[2], dm[3]);
+    if(!date && (dm = t.match(/(?:^|[^\d.\/-])(\d{1,2})[-.\/](\d{1,2})[-.\/](20\d{2}|\d{2})(?!\d)/m))){
+      const trip = currentTrip(), dmy = mk(dm[3], dm[2], dm[1]), mdy = mk(dm[3], dm[1], dm[2]);
+      const inTrip = x => x && trip.startDate && trip.endDate && x >= trip.startDate && x <= trip.endDate;
+      date = !inTrip(dmy) && inTrip(mdy) ? mdy : (dmy || mdy);
     }
+    if(!date){
+      const MON = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec', mi = x => MON.split('|').indexOf(x.toLowerCase()) + 1;
+      if((dm = t.match(new RegExp('(\\d{1,2})[\\s\\-\\/.]*(' + MON + ')[a-z]*[\\s\\-\\/.,]*(20\\d{2}|\\d{2})(?!\\d|:)', 'i')))) date = mk(dm[3], mi(dm[2]), dm[1]);
+      else if((dm = t.match(new RegExp('(' + MON + ')[a-z]*\\.?\\s*(\\d{1,2})\\s*,?\\s*(20\\d{2})', 'i')))) date = mk(dm[3], mi(dm[1]), dm[2]);
+    }
+    // 영수증에 찍힌 시각은 그 나라 시각이라 환산하지 않는다(카드 문자의 time은 한국시간)
+    let localTime = null;
+    const tm = t.match(/(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\s*([ap])?\.?m?/im);
+    if(tm){ let h = Number(tm[1]); if(tm[3] && h <= 12) h = h % 12 + (tm[3].toLowerCase() === 'p' ? 12 : 0); localTime = String(h).padStart(2, '0') + ':' + tm[2]; }
 
     // 상호명 추정: "DINING/STORE/상호/매장" 라벨이 있으면 우선 사용,
     // 없으면 체크·테이블번호/날짜/시간/합계 등 메타정보 줄을 제외한 첫 줄을 사용
@@ -2733,7 +2777,16 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     }
 
     if(!amount && !item) return null;
-    return { date, item, category: null, currency: (currency && currency !== 'KRW') ? currency : null, foreignAmount: (currency && currency !== 'KRW') ? amount : null, krwAmount: (!currency || currency === 'KRW') ? amount : null };
+    return { date, localTime, item, category: null, currency: (currency && currency !== 'KRW') ? currency : null, foreignAmount: (currency && currency !== 'KRW') ? amount : null, krwAmount: (!currency || currency === 'KRW') ? amount : null };
+  }
+
+  // 사진에서 읽은 글자 → 지출 내용. 카드 승인 문자 캡처로 보일 때만 문자 해석을 먼저, 그 밖에는 영수증 해석을 먼저 쓴다.
+  function parsePhotoText(text){
+    const isSms = /Web\s*발신|승인|일시불|누적|결제\s*(완료|알림)/.test(text || '');
+    const order = isSms ? [parseSmsExpense, parseReceiptText] : [parseReceiptText, parseSmsExpense];
+    for(const f of order){ const p = f(text); if(p && (p.krwAmount || p.foreignAmount)) return p; }
+    const r = parseReceiptText(text);
+    return r && r.item ? r : null;
   }
 
   async function recognizePhoto(file){
@@ -2747,15 +2800,8 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     try{
       const text = await recognizeTextFromImage(file);
 
-      // 카드 승인문자 파서는 금액까지 실제로 찾았을 때만 신뢰 (날짜/항목만 억지로 맞춘 오탐 방지)
-      let parsed = parseSmsExpense(text);
-      let usable = parsed && (parsed.krwAmount || parsed.foreignAmount);
-      if(!usable){
-        parsed = parseReceiptText(text);
-        usable = parsed && (parsed.krwAmount || parsed.foreignAmount || parsed.item);
-      }
-
-      if(!usable){
+      const parsed = parsePhotoText(text);
+      if(!parsed){
         note.textContent = '사진에서 금액/항목을 못 찾았어요. 직접 입력해주세요.';
         note.classList.add('warn');
         return;
@@ -2961,16 +3007,17 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(!exp) return;
     const row = [...document.querySelectorAll(`.erow[data-id="${id}"]`)].find(r => r.offsetParent);   // 오늘·내역 중 보이는 줄
     if(!row) return;
-    const catOptions = data.categories.map(c=>`<option value="${escapeHtml(c)}" ${c===exp.category?'selected':''}>${escapeHtml(c)}</option>`).join('');
-    const countryOptions = data.countries.map(c=>`<option value="${escapeHtml(c)}" ${c===exp.country?'selected':''}>${escapeHtml(c)}</option>`).join('');
+    const withOwn = (list, v) => v && !list.includes(v) ? [...list, v] : list;   // 설정 목록에서 지운 값이어도 이 지출이 쓰던 값은 고를 수 있게 둔다
+    const catOptions = withOwn(data.categories, exp.category).map(c=>`<option value="${escapeHtml(c)}" ${c===exp.category?'selected':''}>${escapeHtml(c)}</option>`).join('');
+    const countryOptions = withOwn(data.countries, exp.country).map(c=>`<option value="${escapeHtml(c)}" ${c===exp.country?'selected':''}>${escapeHtml(c)}</option>`).join('');
     // 2026-09-19 추가: 도시도 지출 추가 화면과 같은 방식으로 국가별 목록에서 드롭다운으로 고른다(수정 가능하게 보완).
     const cityOptionsFor = (country, currentCity) => {
-      const cities = data.citiesByCountry[country] || [];
+      const cities = withOwn(data.citiesByCountry[country] || [], currentCity);
       return '<option value="">도시 (선택 안 함)</option>'
         + cities.map(c => `<option value="${escapeHtml(c)}" ${c===currentCity?'selected':''}>${escapeHtml(c)}</option>`).join('');
     };
     const expCurrency = exp.currency || 'KRW';
-    const currencyOptions = data.currencies.map(c=>`<option value="${escapeHtml(c)}" ${c===expCurrency?'selected':''}>${escapeHtml(c)}</option>`).join('');
+    const currencyOptions = withOwn(data.currencies, expCurrency).map(c=>`<option value="${escapeHtml(c)}" ${c===expCurrency?'selected':''}>${escapeHtml(c)}</option>`).join('');
     // 수정모드는 내가 실제로 입력했던 화폐 그대로 보여주고 고친다(항상 원화로 강제 변환해 보여주지 않음) — 리스트 화면은 지금처럼 원화 표시 유지.
     const amountValue = expCurrency === 'KRW' ? exp.amountKrw : (exp.amountForeign != null ? exp.amountForeign : '');
     const fxRateValue = expCurrency === 'KRW' ? ''
@@ -3040,13 +3087,8 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
         try{
           const blob = dataUrlToBlob(editReceiptDataUrl);
           const text = await recognizeTextFromImage(blob);
-          let parsed = parseSmsExpense(text);
-          let usable = parsed && (parsed.krwAmount || parsed.foreignAmount);
-          if(!usable){
-            parsed = parseReceiptText(text);
-            usable = parsed && (parsed.krwAmount || parsed.foreignAmount || parsed.item);
-          }
-          if(!usable){ showToast('영수증에서 정보를 다시 인식하지 못했습니다'); return; }
+          const parsed = parsePhotoText(text);
+          if(!parsed){ showToast('영수증에서 정보를 다시 인식하지 못했습니다'); return; }
           const changed = [];
           if(parsed.item){ row.querySelector('[data-f="item"]').value = parsed.item; changed.push('항목명'); }
           if(parsed.date){ row.querySelector('[data-f="date"]').value = parsed.date; changed.push('날짜'); }
@@ -3099,7 +3141,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       const time = /^\d{1,2}:\d{2}$/.test(timeRaw) ? timeRaw.padStart(5,'0') : '';
       if(!date || !item || !amount || amount<=0){ showToast('입력값을 확인해주세요'); return; }
       if(currency !== 'KRW' && (!fxRate || fxRate<=0)){ showToast('환율을 입력해주세요'); return; }
-      const amountKrw = computeKrw(currency, amount, fxRate);
+      // 금액·통화·환율을 안 건드렸으면 원화도 그대로(환율 칸은 반올림된 값이라 다시 곱하면 몇 원 달라질 수 있음)
+      const sameMoney = currency === expCurrency && String(amount) === String(Number(amountValue)) && (currency === 'KRW' || fxRate === Number(fxRateValue));
+      const amountKrw = sameMoney ? exp.amountKrw : computeKrw(currency, amount, fxRate);
       exp.date = date; exp.category = category; exp.country = country; exp.city = city; exp.item = item;
       exp.currency = currency;
       exp.amountForeign = currency === 'KRW' ? null : amount;
@@ -3109,7 +3153,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       exp.placeName = placeName;
       exp.time = time;
       exp.receipt = editReceiptDataUrl;
-      if(currency !== 'KRW'){ data.lastFxRate[currency] = fxRate; }
+      if(currency !== 'KRW' && !(data.lastFxRate[currency] > 0)){ data.lastFxRate[currency] = fxRate; }   // 지난 지출의 환율로 지금 저장 환율을 바꾸지 않는다
       saveData(data);
       render();
       showToast('수정되었습니다');
@@ -4120,24 +4164,25 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   let bulkDrafts = [];
 
   async function buildDraftFromFile(file){
+    const local = tripLocal(currentTrip()), here = nowIn(local.country);
+    if(local.known) cardEnsureCurCountry(local.cur, local.country);
     const draft = {
       tempId: uid(), receipt: null,
-      date: todayStr(), category: data.categories[0] || '', country: data.countries[0] || '',
+      date: here.date, time: '', category: data.categories[0] || '', country: data.countries.includes(local.country) ? local.country : (data.countries[0] || ''),
       currency: 'KRW', foreignAmount: null, fxRate: null, krwAmount: 0,
       item: '', memo: '', included: true, recognized: false
     };
     try{ draft.receipt = await compressImage(file, 900); }catch(e){}
     try{
       const text = await recognizeTextFromImage(file);
-      let parsed = parseSmsExpense(text);
-      let usable = parsed && (parsed.krwAmount || parsed.foreignAmount);
-      if(!usable){
-        parsed = parseReceiptText(text);
-        usable = parsed && (parsed.krwAmount || parsed.foreignAmount || parsed.item);
-      }
-      if(usable){
+      const parsed = parsePhotoText(text);
+      if(parsed){
         draft.recognized = true;
         if(parsed.date) draft.date = parsed.date;
+        draft.time = parsed.localTime || '';
+        const off = parsed.date && parsed.time ? countryUtcOffset(draft.country, parsed.date) : null;
+        if(off != null){ const c = convertKstToLocal(parsed.date, parsed.time, off); draft.date = c.date; draft.time = c.time.padStart(5, '0'); }   // 카드 문자 캡처는 한국시간
+        if(parsed.currency && parsed.foreignAmount) cardEnsureCurCountry(parsed.currency, '');
         if(parsed.item) draft.item = parsed.item;
         if(parsed.category && data.categories.includes(parsed.category)) draft.category = parsed.category;
         if(parsed.currency && data.currencies.includes(parsed.currency)){
@@ -4146,7 +4191,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
           if(parsed.krwAmount && parsed.foreignAmount){
             draft.fxRate = +formatRate(parsed.krwAmount / parsed.foreignAmount);
             draft.krwAmount = parsed.krwAmount;
-          }
+          } else draft.fxRate = data.lastFxRate[draft.currency] || null;
         } else if(parsed.krwAmount){
           draft.currency = 'KRW';
           draft.krwAmount = parsed.krwAmount;
@@ -4170,7 +4215,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       <div class="bulk-draft-head">
         ${d.receipt ? `<img src="${d.receipt}" alt="영수증">` : ''}
         <label><input type="checkbox" data-df="included" ${d.included?'checked':''}> 이 항목 추가</label>
-        ${d.recognized ? '' : '<span class="warn-text">인식 실패 · 직접 입력</span>'}
+        ${d.miss ? `<span class="warn-text">${escapeHtml(d.miss)} 필요</span>` : d.recognized ? '' : '<span class="warn-text">인식 실패 · 직접 입력</span>'}
       </div>
       <div class="bulk-draft-grid">
         <input type="date" data-df="date" value="${d.date}">
@@ -4247,25 +4292,29 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
 
   el('bulkReviewConfirmBtn').addEventListener('click', () => {
     const toAdd = bulkDrafts.filter(d => d.included);
-    let addedCount = 0, skippedCount = 0, dupCount = 0;
+    let addedCount = 0, dupCount = 0; const left = [];
     toAdd.forEach(d => {
       const amountKrw = d.currency === 'KRW' ? (Number(d.krwAmount)||0) : computeKrw(d.currency, Number(d.foreignAmount)||0, Number(d.fxRate)||0);
-      if(!d.date || !d.item || !amountKrw || amountKrw <= 0){ skippedCount++; return; }
+      const noAmt = !(Number(d.currency === 'KRW' ? d.krwAmount : d.foreignAmount) > 0), noRate = d.currency !== 'KRW' && !(Number(d.fxRate) > 0);
+      d.miss = [!d.date && '날짜', noAmt && '금액', noRate && '환율'].filter(Boolean).join('·');
+      if(!d.miss && !(amountKrw > 0)) d.miss = '금액';
+      if(d.miss){ left.push(d); return; }
       // 문자로 이미 등록해둔 결제 건을 영수증 사진으로 또 일괄등록하는 경우를 대비해 중복 의심 건만 세어서 안내한다
       // (여러 장을 한 번에 검토하는 화면이라 건마다 확인창을 띄우진 않고, 추가는 그대로 진행한다).
       if(findPossibleDuplicate(data.currentTripId, d.date, d.currency, d.currency === 'KRW' ? null : (Number(d.foreignAmount)||0), amountKrw, null)) dupCount++;
       data.expenses.push({
         id: uid(), tripId: data.currentTripId, date: d.date, category: d.category, country: d.country, city: '',
         currency: d.currency, amountForeign: d.currency === 'KRW' ? null : (Number(d.foreignAmount)||0),
-        amountKrw, item: d.item, memo: d.memo || '', placeAddr: '', placeName: '', time: '', receipt: d.receipt
+        amountKrw, item: (d.item || '').trim() || d.category, memo: d.memo || '', placeAddr: '', placeName: '', time: d.time || '', receipt: d.receipt
       });
       if(d.currency !== 'KRW' && d.fxRate){ data.lastFxRate[d.currency] = Number(d.fxRate); }
       addedCount++;
     });
     if(addedCount){ saveData(data); render(); }
-    closeBulkReview();
+    if(left.length){ bulkDrafts = left; renderBulkReviewList(); }   // 빠진 칸이 있는 것은 창을 닫지 않고 남겨 둔다
+    else closeBulkReview();
     const msgParts = [`${addedCount}개 추가`];
-    if(skippedCount) msgParts.push(`${skippedCount}개는 정보 부족으로 건너뜀`);
+    if(left.length) msgParts.push(`${left.length}개는 빈칸이 있어 남겨 뒀어요`);
     if(dupCount) msgParts.push(`${dupCount}개는 기존 항목과 중복 의심(확인 필요)`);
     showToast(msgParts.join(', '));
   });
@@ -4481,6 +4530,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   // ---------- 내보내기 / 가져오기 ----------
   async function doExport(){
     await whenPhotosReady();
+    if(pendingPhotoIds.size && !confirm('영수증 사진을 불러오지 못해 사진 없이 저장돼요. 앱을 완전히 닫았다 다시 연 뒤 하시는 편이 좋아요.\n그래도 지금 저장할까요?')) return;
     const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4574,7 +4624,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       else {
         b.style.display = '';
         const st = syncState.status;
-        b.textContent = st === 'busy' ? '백업 중…' : st === 'fail' ? '백업 실패 · 다시 시도' : st === 'hold' ? '자동 백업 멈춤 · 확인 필요' : (data.settings.lastBackup ? `백업됨 ${hhmm(data.settings.lastBackup)}` : '아직 백업 전');
+        b.textContent = st === 'busy' ? '백업 중…' : st === 'fail' ? '백업 실패 · 다시 시도' : st === 'hold' ? '자동 백업 멈춤 · 확인 필요' : st === 'wait' ? (data.settings.autoBackup ? '백업 대기 중' : '백업 안 한 변경 있음') : (data.settings.lastBackup ? `백업됨 ${hhmm(data.settings.lastBackup)}` : '아직 백업 전');
         b.style.borderColor = (st === 'fail' || st === 'hold') ? 'var(--warn)' : '';
         b.style.color = (st === 'fail' || st === 'hold') ? 'var(--warn)' : '';
       }
@@ -4607,37 +4657,63 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(now === 0 || (drop >= 5 && drop >= m.expenses * 0.2)) return `지출이 직전 백업(${m.expenses}건)보다 ${drop}건 줄어 ${now}건이에요.`;
     return '';
   }
-  let backupBusy = false;
+  // 백업할 내용의 지문(2027-01-02): 마지막으로 서버가 받은 내용과 같은지 비교한다. 고른 여행·백업 시각은 내용이 아니라서 뺀다.
+  function backupFp(d){
+    const light = e => e.receipt ? Object.assign({}, e, { receipt: e.receipt.length + e.receipt.slice(-24) }) : e;
+    const st = Object.assign({}, d.settings); delete st.lastBackup; delete st.lastBackupMeta;
+    const str = JSON.stringify(Object.assign({}, d, { currentTripId: '', settings: st, expenses: d.expenses.map(light), trash: (d.trash || []).map(t => t.expenses ? Object.assign({}, t, { expenses: t.expenses.map(light) }) : t) }));
+    let a = 5381, b = 52711;
+    for(let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31 + c) | 0; }
+    return str.length + '.' + (a >>> 0) + '.' + (b >>> 0);
+  }
+  const photosLoaded = () => photosReady && !pendingPhotoIds.size;
+  const backupClean = () => photosLoaded() && !!syncState.sentFp && syncState.sentFp === backupFp(data);
+  function markUnsent(){   // 저장한 내용이 아직 서버에 없으면 배지에 "대기"로 보인다(실패·멈춤 표시는 그대로 둠)
+    if(backupBusy || syncState.status === 'fail' || syncState.status === 'hold') return;
+    const next = backupClean() ? 'ok' : 'wait';
+    if(syncState.status !== next) setSyncState({ status: next });
+  }
+  let backupBusy = false, backupAgain = false, backupRetryTimer = null, backupTries = 0;
+  function backupCatchUp(){   // 못 보낸 내용이 있으면 다시 보낸다(앱을 열 때·다시 볼 때·인터넷이 돌아올 때·실패 뒤)
+    if(!data.settings.autoBackup || !data.settings.driveUrl || backupBusy || syncState.status === 'hold' || navigator.onLine === false || backupClean()) return;
+    backupToDrive(true);
+  }
   async function backupToDrive(silent, force){
     const url = data.settings.driveUrl;
     if(!url){ if(!silent) showToast('먼저 설정에서 시트 연결 주소를 입력해주세요'); return false; }
-    if(backupBusy) return false;
+    if(backupBusy){ backupAgain = true; if(!silent) showToast('지금 백업 중이에요. 그 사이 바뀐 것은 이어서 보낼게요'); return false; }
+    if(silent && backupClean()){ if(syncState.status !== 'ok') setSyncState({ status:'ok', msg:'' }); return true; }   // 바뀐 것이 없으면 보내지 않는다(서버 이력이 같은 내용으로 차지 않게)
     const warn = force ? '' : shrinkWarning();
     if(warn){
       if(silent){ setSyncState({ status:'hold', msg: warn + ' 자동 백업을 멈췄어요. 맞으면 "다시 시도"를 눌러 주세요.' }); return false; }
       if(!confirm(warn + '\n이 상태로 서버 백업을 덮어쓸까요?\n(실수로 지웠다면 "취소" 후 설정 > 삭제 보관함에서 복구하세요)')) return false;
     }
-    backupBusy = true;
+    backupBusy = true; backupAgain = false;
+    clearTimeout(backupRetryTimer);
     setSyncState({ status:'busy', msg:'' });
     try{
       await whenPhotosReady();
+      if(pendingPhotoIds.size) throw new Error('영수증 사진을 불러오지 못해 백업을 미뤘어요. 앱을 완전히 닫았다 다시 열어 주세요');   // 사진 빠진 백업으로 덮지 않는다
       if(!silent) showToast('백업 중... (영수증 사진이 많으면 시간이 걸릴 수 있어요)');
-      const body = JSON.stringify(data);
+      const body = JSON.stringify(data), fp = backupFp(data), sent = { expenses: data.expenses.length, trips: data.trips.length, bytes: body.length };
       const res = await fetchWithTimeout(url, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body }, 60000);
       const json = await res.json();
       if(!json || json.ok !== true) throw new Error(json && json.error ? '서버 오류: ' + json.error : '서버가 저장 성공을 확인해 주지 않았어요');
       data.settings.lastBackup = new Date().toISOString();
-      data.settings.lastBackupMeta = { expenses: data.expenses.length, trips: data.trips.length, bytes: body.length };
+      data.settings.lastBackupMeta = sent;
       persistOnly(data); // lastBackup 기록만 반영 (자동백업 재귀 방지)
-      setSyncState({ status:'ok', msg:'', serverVersion: json.codeVersion || syncState.serverVersion || '', serverBytes: json.length || body.length });
+      const more = backupFp(data) !== fp;   // 보내는 동안 바뀐 것이 있는지
+      setSyncState({ status: more ? 'wait' : 'ok', msg:'', sentFp: fp, serverVersion: json.codeVersion || syncState.serverVersion || '', serverBytes: json.length || body.length });
       renderBackupSettings();
-      showToast(silent ? '자동 백업 완료' : 'Google Drive로 백업했습니다');
-      backupBusy = false;
+      if(!silent || !el('toast').matches('.show.undo')) showToast(silent ? '자동 백업 완료' : 'Google Drive로 백업했습니다');   // "되돌리기"가 떠 있으면 가리지 않는다
+      backupBusy = false; backupTries = 0;
+      if(more && (backupAgain || data.settings.autoBackup)) setTimeout(() => backupToDrive(true), 500);
       return true;
     }catch(e){
       backupBusy = false;
       setSyncState({ status:'fail', msg: failReason(e) });
       if(!silent) showToast('백업 실패: ' + failReason(e));
+      if(backupTries < 3) backupRetryTimer = setTimeout(backupCatchUp, 60000 * ++backupTries);
       return false;
     }
   }
@@ -4699,7 +4775,15 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     if(syncState.status === 'fail' || syncState.status === 'hold'){ if(confirm((syncState.msg || '백업에 실패했어요.') + '\n\n지금 다시 백업할까요?')) backupToDrive(false, syncState.status === 'hold'); }
     else if(syncState.status !== 'busy'){ backupToDrive(false); }
   });
-  window.addEventListener('online', () => { if(syncState.status === 'fail' && data.settings.autoBackup) backupToDrive(true); });
+  window.addEventListener('online', () => { backupTries = 0; backupCatchUp(); });
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){ backupTries = 0; backupCatchUp(); }
+    else if(autoBackupTimer){ clearTimeout(autoBackupTimer); autoBackupTimer = null; backupToDrive(true); }   // 저장 직후 화면을 벗어나면 기다리지 않고 바로 보낸다
+  });
+  whenPhotosReady().then(() => {   // 지난번에 못 보낸 내용이 있으면 열 때 이어서 보낸다
+    if(!data.settings.driveUrl || !(syncState.sentFp || data.settings.autoBackup)) return;
+    markUnsent(); setTimeout(backupCatchUp, 2000);
+  });
 
   // ---------- 새 버전 안내 (2026-11-14) ----------
   async function checkNewVersion(){
@@ -4863,21 +4947,24 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     const iso = new Date(Date.now() + off * 3600000).toISOString();
     return { date: iso.slice(0,10), time: iso.slice(11,16) };
   }
-  const CUR_COUNTRY = { LKR:'스리랑카', JPY:'일본', THB:'태국', VND:'베트남', GBP:'영국', TWD:'대만', SGD:'싱가포르', HKD:'홍콩', CHF:'스위스', USD:'미국', CNY:'중국', EUR:'스페인' };
+  const CUR_COUNTRY = { LKR:'스리랑카', JPY:'일본', THB:'태국', VND:'베트남', GBP:'영국', TWD:'대만', SGD:'싱가포르', HKD:'홍콩', CHF:'스위스', USD:'미국', CNY:'중국', EUR:'스페인', MYR:'말레이시아', IDR:'인도네시아', PHP:'필리핀', INR:'인도', AED:'아랍에미리트', QAR:'카타르', AUD:'호주' };
   const CUR_NAMES = { KRW:'원', LKR:'루피', EUR:'유로', GBP:'파운드', USD:'달러', JPY:'엔', THB:'바트', VND:'동', CNY:'위안' };
   const CUR_NO_DECIMAL = ['KRW','JPY','VND'];
   const curName = c => CUR_NAMES[c] || c || '';
   function byTime(a, b){ return (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')); }
-  // 이 여행의 현지 통화·국가: 가장 최근 외화 지출 → 여행 이름에 든 국가 → (모르면) 원화
+  // 이 여행의 현지 통화·국가. 국가 = 여행 날짜 안(오늘까지) 가장 최근 해외 지출의 국가 → 여행 이름에 든 국가 → 미리 낸 지출의 국가 → 통화로 짐작.
+  // 통화 = 그 국가의 통화(달러로 한 번 냈다고 기본 통화가 바뀌지 않게) → 모르는 국가면 가장 최근 외화. known = 짐작이 아닌 국가.
+  const EURO_COUNTRIES = ['스페인','프랑스','이탈리아','독일','포르투갈','네덜란드','벨기에','오스트리아','그리스','핀란드','아일랜드','크로아티아','슬로베니아','슬로바키아','몰타','룩셈부르크','모나코'];
+  const countryCur = c => EURO_COUNTRIES.includes(c) ? 'EUR' : Object.keys(CUR_COUNTRY).find(k => CUR_COUNTRY[k] === c) || '';
   function tripLocal(trip){
-    const list = tripExpenses(trip.id).sort(byTime);
+    const list = tripExpenses(trip.id).sort(byTime), today = todayStr(), name = trip.name || '';
     const fx = list.filter(e => e.currency && e.currency !== 'KRW').pop();
-    const abroad = list.filter(e => e.country && !isKoreaCountryName(e.country)).pop();
-    const named = Object.keys(COUNTRY_UTC_OFFSET).filter(c => !isKoreaCountryName(c) && (trip.name || '').includes(c)).sort((a,b) => (trip.name || '').indexOf(a) - (trip.name || '').indexOf(b))[0];
-    const country = (abroad && abroad.country) || named || (fx && CUR_COUNTRY[fx.currency]) || '';
-    let cur = fx ? fx.currency : Object.keys(CUR_COUNTRY).find(c => CUR_COUNTRY[c] === country);
-    if(!cur || !data.currencies.includes(cur)) cur = 'KRW';
-    return { cur, country };
+    const abroad = list.filter(e => e.country && !isKoreaCountryName(e.country));
+    const here = abroad.filter(e => e.date <= today && (!trip.startDate || e.date >= trip.startDate) && (!trip.endDate || e.date <= trip.endDate)).pop();
+    const named = Object.keys(COUNTRY_UTC_OFFSET).filter(c => !isKoreaCountryName(c) && name.includes(c)).sort((a,b) => name.indexOf(a) - name.indexOf(b) || b.length - a.length)[0];
+    const sure = (here && here.country) || named || (abroad.length && abroad[abroad.length - 1].country) || '';
+    const country = sure || (fx && CUR_COUNTRY[fx.currency]) || '';
+    return { cur: countryCur(country) || (fx && fx.currency) || 'KRW', country, known: !!sure };
   }
   function tripToday(trip){
     const d = nowIn(tripLocal(trip).country).date;
@@ -4986,8 +5073,10 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     const cur = el('newCurrency').value || 'KRW', raw = String(el('newAmount').value || '');
     const [i, d] = raw.split('.');
     el('amtView').innerHTML = `${escapeHtml((Number(i) || 0).toLocaleString('ko-KR') + (d != null ? '.' + d : ''))}<span> ${escapeHtml(curName(cur))}</span>`;
-    const local = tripLocal(currentTrip()).cur;
-    el('curSeg').innerHTML = [...new Set([local, 'KRW', cur])].map(c => `<button type="button" data-cur="${escapeHtml(c)}" aria-pressed="${c === cur}">${escapeHtml(curName(c))}</button>`).join('');
+    const trip = currentTrip(), local = tripLocal(trip).cur;
+    const used = [...new Set(tripExpenses(trip.id).sort(byTime).reverse().map(e => e.currency).filter(c => c && c !== 'KRW' && c !== local))].slice(0, 2);   // 이 여행에서 쓴 다른 외화
+    if(!used.length && local !== 'KRW' && local !== 'USD' && data.lastFxRate.USD > 0) used.push('USD');   // 환율을 저장해 둔 달러는 처음부터 단추로
+    el('curSeg').innerHTML = [...new Set([local, 'KRW', ...used, cur])].filter(c => data.currencies.includes(c)).map(c => `<button type="button" data-cur="${escapeHtml(c)}" aria-pressed="${c === cur}">${escapeHtml(curName(c))}</button>`).join('');
     const cat = el('newCategory').value;
     el('catBtns').innerHTML = data.categories.map(c => `<button type="button" data-cat="${escapeHtml(c)}" aria-pressed="${c === cat}">${escapeHtml(c)}</button>`).join('') + '<button type="button" data-cat="__addnew__">+ 새로</button>';
     el('newItem').placeholder = `항목 이름 (비우면 "${cat}")`;
@@ -5018,6 +5107,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   function fillAddDefaults(){   // 새로 열 때만: 현지 통화·국가·최근 도시·현지 날짜와 시각
     const trip = currentTrip(), local = tripLocal(trip);
     pendingKstDateTime = null;
+    if(local.known){ cardEnsureCurCountry(local.cur, local.country); renderCountryOptions(); renderCurrencyOptions(); }   // 목록에 없던 여행 국가·통화는 넣어 준다
     if(local.country && data.countries.includes(local.country)) el('newCountry').value = local.country;
     renderCityOptions();
     const now = nowIn(local.country), inTrip = trip.startDate && trip.endDate && now.date >= trip.startDate && now.date <= trip.endDate;
@@ -5025,7 +5115,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     el('newCity').value = inTrip && recent && (data.citiesByCountry[recent.country] || []).includes(recent.city) ? recent.city : '';
     if(trip.startDate && trip.endDate && !inTrip){ el('newTime').value = ''; addAuto = null; }
     else { el('newDate').value = now.date; el('newTime').value = now.time; addAuto = now; }
-    el('newCurrency').value = local.cur; el('newFxRate').value = ''; toggleFxRow();
+    el('newCurrency').value = data.currencies.includes(local.cur) ? local.cur : 'KRW'; el('newFxRate').value = ''; toggleFxRow();
     addMoreOpen = false; el('smsBox').hidden = true;
   }
   const addFormEmpty = () => !Number(el('newAmount').value) && !pendingReceiptDataUrl && ['newItem','newMemo','newPlaceName','newPlaceAddr','smsPasteInput'].every(id => !el(id).value.trim());
@@ -5160,9 +5250,13 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   }
   function cardCountry(cur, kstDate){
     if(cur === 'LKR') return '스리랑카';
-    const trip = data.trips.find(t => t.startDate && kstDate >= t.startDate && kstDate <= t.endDate);
-    const last = trip && tripExpenses(trip.id).filter(e => e.country && e.country !== '한국').pop();
-    return last ? last.country : (CARD_CUR_COUNTRY[cur] || '');
+    // 한국 날짜 기준이라 마지막 날 밤 결제는 하루 뒤로 찍힌다 → 하루 여유
+    const trip = data.trips.find(t => t.startDate && t.endDate && kstDate >= t.startDate && kstDate <= t.endDate) || data.trips.find(t => t.startDate && t.endDate && kstDate === cardShift(t.endDate, 1));
+    const last = trip && tripExpenses(trip.id).filter(e => e.date >= trip.startDate && e.country && !isKoreaCountryName(e.country)).pop();
+    if(last) return last.country;
+    if(CARD_CUR_COUNTRY[cur]) return CARD_CUR_COUNTRY[cur];
+    const local = trip && tripLocal(trip);   // 달러처럼 어느 나라인지 모르는 통화: 이 여행의 국가
+    return local && local.known ? local.country : '';
   }
   // 문자 한 건 → { it(현지 날짜·시각·국가·여행을 채운 것), reasons(확인이 필요한 이유) } / 여행 기간 밖이면 null
   function cardPrepare(raw){
@@ -5252,9 +5346,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   function cardApplyWhenIdle(items){
     clearTimeout(cardRetryTimer);
     const run = () => {
-      const r = cardApply(items);
+      const before = JSON.stringify(data.cardSms), r = cardApply(items);
       if(r.added || r.waiting){ saveData(data); render(); showToast(r.added ? `해외 결제 ${r.added}건을 자동 등록했어요` : `확인할 해외 결제가 ${r.waiting}건 있어요`); return `자동 등록 ${r.added}건 · 확인 필요 ${r.waiting}건`; }
-      saveData(data);
+      if(JSON.stringify(data.cardSms) !== before) saveData(data);
       return '새 결제 없음';
     };
     if(!cardUiBusy()) return Promise.resolve(run());
@@ -5267,6 +5361,14 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     const byKey = d && data.expenses.find(x => x.id === d.expenseId);
     if(byKey) return byKey;
     const m = cardNorm(p.merch);
+    // 이름을 고친 지출: 등록할 때 적어 둔 문자 내용(통화|금액|날짜|시각|가게)으로 찾는다
+    const bySms = Object.values(data.cardSms.done).filter(x => x.expenseId && x.key && (x.how === 'auto' || x.how === 'added')).map(x => {
+      const [cur, amt, date, time, ...shop] = x.key.split('|');
+      if(cur !== p.cur || Number(amt) !== p.amt || !m || shop.join('|') !== m || date + time > p.date + p.time) return null;
+      const e = data.expenses.find(y => y.id === x.expenseId);
+      return e && e.currency === p.cur && Number(e.amountForeign) === p.amt ? { e, at: date + time } : null;
+    }).filter(Boolean).sort((a,b) => a.at.localeCompare(b.at)).pop();
+    if(bySms) return bySms.e;
     return data.expenses.filter(x => x.currency === p.cur && Number(x.amountForeign) === p.amt && x.date <= p.date && m && (cardNorm(x.item).includes(m) || m.includes(cardNorm(x.item))))
       .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time)).pop() || null;
   }
