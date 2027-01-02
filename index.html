@@ -339,7 +339,6 @@
   .fxrate-row .fxrate-label{ width:44px; flex-shrink:0; font-weight:700; font-size:12.5px; color:var(--ink); }
   .fxrate-row input{ flex:1; border:1px solid var(--line2); border-radius:8px; padding:7px 10px; font-size:12.5px; background:var(--bg); color:var(--ink); }
   .fxrate-row button{ flex-shrink:0; background:var(--ink); color:var(--bg); border:none; border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; }
-  .fxrate-row button.saved{ background:var(--good); }
   .fxrate-empty{ margin:0; }
   .drawer .fieldrow{ margin-bottom:10px; }
   .drawer label{ display:block; font-size:12px; color:var(--ink2); margin-bottom:5px; }
@@ -630,6 +629,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
 .drawer .note, .drawer label{ font-size:13px; color:var(--ink3); } .drawer .checkrow{ min-height:42px; font-size:14px; color:var(--ink); margin:0; } .drawer .checkrow input[type=checkbox]{ width:20px; height:20px; min-height:0; accent-color:var(--accent); }
 .drawer .syncbtns{ flex-wrap:wrap; } .drawer .syncbtns button{ flex:1 1 auto; }
 .fxrate-row{ flex-wrap:wrap; } .fxrate-row input{ flex:1 1 90px; }
+.fxrate-row [data-save-fxrate]{ min-width:74px; } .fxrate-row button.saved{ background:var(--accent); color:var(--on-accent); }
 .chip{ min-height:38px; font-size:14px; } .chip button{ min-width:32px; min-height:36px; font-size:15px; }
 .toolbtn.warn-btn{ background:none; border:1px solid var(--warn); }
 /* 창·알림 */
@@ -1110,8 +1110,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2027-01-02-a';
+  const APP_BUILD = '2027-01-02-b';
   const CHANGELOG = [
+    { date: '2027-01-02', note: '환율을 저장할 때 "저장됨" 단추가 녹색 바탕에 파란 글씨라 안 읽히던 것을 파란 바탕·흰 글씨로 고침.' },
     { date: '2027-01-02', note: '출국 전 총점검에서 나온 15가지를 고침. ① 달러로 한 번 내도 다음 지출은 현지 통화(루피)로 시작, 이 여행에서 쓴 통화는 단추로 계속 보임 ② 영수증 사진: 소계·품목 수 대신 총액, 일/월/년 날짜, 영수증에 찍힌 현지 시각을 읽음 ③ 여러 장 등록에 저장 환율·여행 국가를 채우고, 빈칸이 있는 것은 창에 남겨 둠 ④ 여행 국가가 국가 목록에 없으면 자동으로 넣음 ⑤ 백업 도중이나 저장 직후 닫은 지출도 이어서 백업, 아직 못 보낸 것은 "백업 대기 중"으로 표시 ⑥ 신호가 약하면 4초 뒤 저장해 둔 화면으로 열림 ⑦ 지난 지출을 고쳐도 저장 환율은 그대로 ⑧ 여행 첫 결제가 달러여도 여행 국가로 등록 ⑨ 목록에서 지운 통화·국가를 쓴 지출도 수정할 때 값이 안 바뀜 ⑩ 이름을 고친 지출도 취소 문자와 짝을 맞춤 ⑪ 고른 여행을 기억 ⑫ 바뀐 것이 없으면 백업을 다시 보내지 않음 ⑬ 새 버전 확인용 사본이 쌓이지 않음 ⑭ 사진 저장소가 한 번 안 열려도 영수증 사진을 지우지 않음 ⑮ 싱가포르 달러 등 다른 통화 문자도 붙여넣기로 읽음.' },
     { date: '2026-12-27', note: '앱 아이콘을 머니트레일과 같은 스타일의 여행길 핀으로 바꿨어요(흰 바탕·파란 선).' },
     { date: '2026-12-27', note: '화면을 새로 짰어요(저장 형식·원화 환산·백업·카드 문자 규칙은 그대로). ① 메뉴 4개(오늘·내역·여행길·정산)와 가운데 지출 추가, 머니트레일과 같은 색·카드·선 아이콘, 접는 폰의 접은·펼친 화면에 맞춘 배치 ② 지출 추가는 금액 먼저: 현지 통화로 시작하고 숫자판·카테고리·저장이면 끝(항목 이름을 비우면 카테고리 이름, 날짜·시각은 현지 시간) ③ 정산의 하루 예산 막대, 여행길의 여행 다시보기, 통계 막대를 누르면 그 지출만 보기. 저장·삭제 직후 되돌리기 추가. "날짜 최신순" 정렬이 오래된 순으로 나오던 것도 고침.' },
