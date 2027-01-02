@@ -629,7 +629,13 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
 .drawer .note, .drawer label{ font-size:13px; color:var(--ink3); } .drawer .checkrow{ min-height:42px; font-size:14px; color:var(--ink); margin:0; } .drawer .checkrow input[type=checkbox]{ width:20px; height:20px; min-height:0; accent-color:var(--accent); }
 .drawer .syncbtns{ flex-wrap:wrap; } .drawer .syncbtns button{ flex:1 1 auto; }
 .fxrate-row{ flex-wrap:wrap; } .fxrate-row input{ flex:1 1 90px; }
-.fxrate-row [data-save-fxrate]{ min-width:74px; } .fxrate-row button.saved{ background:var(--accent); color:var(--on-accent); }
+.fxrate-row .fxrate-label{ width:36px; } .fxrate-row input{ flex-basis:70px; min-width:0; } .fxrate-row .fxrate-del, .fxrate-nodel{ flex:0 0 34px; }
+.fxrate-row .fxrate-del{ background:none; color:var(--ink3); padding:0; }
+#fxRatePanel{ container-type:inline-size; }
+@container (max-width:345px){ .fxrate-row input{ flex-basis:calc(100% - 88px); } .fxrate-row .fxrate-del, .fxrate-nodel{ order:1; } .fxrate-row [data-fetch-fxrate], .fxrate-row [data-save-fxrate]{ order:2; flex:1; } .fxrate-row{ margin-bottom:14px; } }
+.fxrate-row [data-fetch-fxrate], .fxrate-row [data-save-fxrate]{ padding:0 10px; }
+.drawer .fxrate-row input[type=number]{ padding-left:10px; padding-right:6px; appearance:textfield; } .fxrate-row input::-webkit-inner-spin-button{ display:none; }
+.fxrate-row [data-save-fxrate]{ min-width:66px; } .fxrate-row button.saved{ background:var(--accent); color:var(--on-accent); }
 .chip{ min-height:38px; font-size:14px; } .chip button{ min-width:32px; min-height:36px; font-size:15px; }
 .toolbtn.warn-btn{ background:none; border:1px solid var(--warn); }
 /* 창·알림 */
@@ -892,7 +898,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       <button class="toolbtn" id="saveTripBtn" style="width:100%; justify-content:center;">현재 여행 정보 저장</button>
         </div></details>
         <details class="block" id="setFx"><summary>환율</summary><div class="block-body">
-      <p class="note" style="margin-bottom:10px;">여기서 저장해두면 해당 통화로 지출을 추가하거나 카드승인 문자를 인식할 때 환율이 자동으로 채워집니다. "자동 조회"는 인터넷에서 최근 환율을 가져와 칸에 채워주기만 합니다 — 실제 카드 승인 환율과 다를 수 있으니 확인 후 저장해주세요.</p>
+      <p class="note" style="margin-bottom:10px;">여기서 저장해두면 해당 통화로 지출을 추가하거나 카드승인 문자를 인식할 때 환율이 자동으로 채워집니다. "자동 조회"는 인터넷에서 최근 환율을 가져와 칸에 채워주기만 합니다 — 실제 카드 승인 환율과 다를 수 있으니 확인 후 저장해주세요. 안 쓰는 통화는 ✕로 지울 수 있고, 지난 지출 기록은 그대로예요.</p>
       <div id="fxRatePanel"></div>
         </div></details>
         <details class="block"><summary>이 여행 삭제</summary><div class="block-body">
@@ -1110,8 +1116,9 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   const DEFAULT_COUNTRIES = ["영국","스페인","한국"];
   const DEFAULT_CURRENCIES = ["KRW","GBP","EUR","LKR"];
 
-  const APP_BUILD = '2027-01-02-b';
+  const APP_BUILD = '2027-01-02-c';
   const CHANGELOG = [
+    { date: '2027-01-02', note: '안 쓰는 통화 지우기 — 설정 › 이 여행 › 환율의 ✕(입력 목록 › 통화도 같음). 지난 여행에서 쓴 통화도 지울 수 있고, 지난 지출의 통화·금액은 바뀌지 않음. 지운 직후 되돌리기 가능.' },
     { date: '2027-01-02', note: '환율을 저장할 때 "저장됨" 단추가 녹색 바탕에 파란 글씨라 안 읽히던 것을 파란 바탕·흰 글씨로 고침.' },
     { date: '2027-01-02', note: '출국 전 총점검에서 나온 15가지를 고침. ① 달러로 한 번 내도 다음 지출은 현지 통화(루피)로 시작, 이 여행에서 쓴 통화는 단추로 계속 보임 ② 영수증 사진: 소계·품목 수 대신 총액, 일/월/년 날짜, 영수증에 찍힌 현지 시각을 읽음 ③ 여러 장 등록에 저장 환율·여행 국가를 채우고, 빈칸이 있는 것은 창에 남겨 둠 ④ 여행 국가가 국가 목록에 없으면 자동으로 넣음 ⑤ 백업 도중이나 저장 직후 닫은 지출도 이어서 백업, 아직 못 보낸 것은 "백업 대기 중"으로 표시 ⑥ 신호가 약하면 4초 뒤 저장해 둔 화면으로 열림 ⑦ 지난 지출을 고쳐도 저장 환율은 그대로 ⑧ 여행 첫 결제가 달러여도 여행 국가로 등록 ⑨ 목록에서 지운 통화·국가를 쓴 지출도 수정할 때 값이 안 바뀜 ⑩ 이름을 고친 지출도 취소 문자와 짝을 맞춤 ⑪ 고른 여행을 기억 ⑫ 바뀐 것이 없으면 백업을 다시 보내지 않음 ⑬ 새 버전 확인용 사본이 쌓이지 않음 ⑭ 사진 저장소가 한 번 안 열려도 영수증 사진을 지우지 않음 ⑮ 싱가포르 달러 등 다른 통화 문자도 붙여넣기로 읽음.' },
     { date: '2026-12-27', note: '앱 아이콘을 머니트레일과 같은 스타일의 여행길 핀으로 바꿨어요(흰 바탕·파란 선).' },
@@ -1826,11 +1833,11 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       return `<span class="chip">${countryFlag(c)} ${escapeHtml(c)}<button data-rename-country="${escapeHtml(c)}" title="이름 수정" aria-label="이름 수정">수정</button>${inUse ? '' : ` <button data-remove-country="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
     }).join('');
 
-    const usedCurrencies = new Set(data.expenses.map(e=>e.currency));
+    const localCur = tripLocal(currentTrip()).cur;
     el('currencyChips').innerHTML = data.currencies.map(c => {
-      const inUse = usedCurrencies.has(c) || c === 'KRW';
+      const keep = c === 'KRW' || c === localCur;
       const renameBtn = c === 'KRW' ? '' : `<button data-rename-currency="${escapeHtml(c)}" title="이름 수정" aria-label="이름 수정">수정</button>`;
-      return `<span class="chip">${escapeHtml(c)}${renameBtn}${inUse ? '' : ` <button data-remove-currency="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
+      return `<span class="chip">${escapeHtml(c)}${renameBtn}${keep ? '' : ` <button data-remove-currency="${escapeHtml(c)}" title="삭제">✕</button>`}</span>`;
     }).join('');
 
     renderFxRatePanel();
@@ -1883,12 +1890,14 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       panel.innerHTML = '<p class="note fxrate-empty">등록된 외화가 없습니다. 설정 › 입력 목록 › 통화에서 추가해보세요.</p>';
       return;
     }
+    const local = tripLocal(currentTrip()).cur;   // 지금 여행의 현지 통화는 지우지 않는다(지출 추가를 열면 다시 들어옴)
     panel.innerHTML = foreignCurrencies.map(c => `
       <div class="fxrate-row" data-cur="${escapeHtml(c)}">
         <span class="fxrate-label">${escapeHtml(c)}</span>
         <input type="number" step="any" min="0" inputmode="decimal" placeholder="환율 (예: 1750)" value="${data.lastFxRate[c] || ''}">
         <button data-fetch-fxrate="${escapeHtml(c)}" class="toolbtn" title="최근 환율 자동으로 가져오기">자동 조회</button>
         <button data-save-fxrate="${escapeHtml(c)}">저장</button>
+        ${c === local ? '<span class="fxrate-nodel"></span>' : `<button data-del-currency="${escapeHtml(c)}" class="fxrate-del" title="목록에서 지우기" aria-label="${escapeHtml(c)} 목록에서 지우기">✕</button>`}
       </div>
     `).join('');
   }
@@ -1896,6 +1905,19 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
   // 2026-11-15 추가(제안서 14번): 환율 자동 조회. Frankfurter(무료·키 없음)에서 KRW 환율을 받아
   // 칸에 채우기만 한다 — 저장은 사용자가 "저장" 버튼을 눌러야 하고, 카드 승인 문자의 실제 환율과 다를 수
   // 있음을 환율 관리 안내문에 명시했다. 실패해도 기존처럼 수동 입력이 그대로 동작한다(회귀 없음).
+  // 안 쓰는 통화 지우기(2027-01-02): 고르는 목록과 저장 환율에서만 뺀다. 지난 지출의 통화·금액은 그대로(수정 창에도 그 통화가 보임).
+  function removeCurrency(c){
+    const at = data.currencies.indexOf(c); if(at < 0 || c === 'KRW') return;
+    const rate = data.lastFxRate[c];
+    data.currencies.splice(at, 1); delete data.lastFxRate[c];   // 환율도 지워야 나중에 온 그 통화 문자가 옛 환율로 자동 등록되지 않는다
+    saveData(data); render();
+    const used = data.expenses.filter(e => e.currency === c).length;
+    showToast(`${c} 통화를 지웠어요` + (used ? ` · 지난 지출 ${used}건은 그대로예요` : ''), () => {
+      if(!data.currencies.includes(c)) data.currencies.splice(at, 0, c);
+      if(rate > 0 && !(data.lastFxRate[c] > 0)) data.lastFxRate[c] = rate;
+      saveData(data); render();
+    });
+  }
   async function fetchFxRateAuto_(currency){
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(), 8000);
@@ -3154,7 +3176,7 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
       exp.placeName = placeName;
       exp.time = time;
       exp.receipt = editReceiptDataUrl;
-      if(currency !== 'KRW' && !(data.lastFxRate[currency] > 0)){ data.lastFxRate[currency] = fxRate; }   // 지난 지출의 환율로 지금 저장 환율을 바꾸지 않는다
+      if(currency !== 'KRW' && data.currencies.includes(currency) && !(data.lastFxRate[currency] > 0)){ data.lastFxRate[currency] = fxRate; }   // 지난 지출의 환율로 지금 저장 환율을 바꾸지 않는다
       saveData(data);
       render();
       showToast('수정되었습니다');
@@ -4443,10 +4465,10 @@ input[type=range]{ width:100%; height:44px; margin:0; padding:0; accent-color:va
     }
     const name = e.target.dataset.removeCurrency;
     if(!name || name === 'KRW') return;
-    data.currencies = data.currencies.filter(c=>c!==name);
-    saveData(data); render();
+    removeCurrency(name);
   });
   el('fxRatePanel').addEventListener('click', e => {
+    if(e.target.dataset.delCurrency){ removeCurrency(e.target.dataset.delCurrency); return; }
     const cur = e.target.dataset.saveFxrate;
     if(!cur) return;
     const row = e.target.closest('.fxrate-row');
