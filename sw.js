@@ -1,13 +1,14 @@
 // 여행경비 트래커 서비스워커
-// - 앱 화면(같은 출처 파일): 항상 네트워크 최신본 우선, 인터넷이 안 될 때만 저장해 둔 사본.
+// - 앱 화면(같은 출처 파일): 네트워크 최신본 우선. 인터넷이 안 되거나 4초 안에 응답이 없으면 저장해 둔 사본(최신본은 뒤에서 마저 받아 다음에 사용).
 // - [2026-11-14] 지도(Leaflet)·글자 인식(Tesseract)·글꼴·지도 타일처럼 밖에서 받아오는 파일도
 //   한 번 받으면 기기에 저장해 둔다 → 해외에서 인터넷이 끊겨도 지도 틀과 한 번 본 지역 지도, 영수증 인식이 동작.
 // - Apps Script(백업) 등 그 밖의 외부 요청은 건드리지 않는다.
 
-const CACHE_NAME = 'travel-budget-cache-v10';       // 배포할 때마다 숫자를 올린다
+const CACHE_NAME = 'travel-budget-cache-v11';       // 배포할 때마다 숫자를 올린다
 const EXT_CACHE = 'travel-budget-ext-v1';          // 외부 라이브러리·글꼴 (버전이 주소에 들어 있어 오래 보관)
 const TILE_CACHE = 'travel-budget-tiles-v1';       // 지도 타일 (최대 TILE_MAX장)
 const TILE_MAX = 800;
+const SLOW_MS = 4000;                               // 신호가 약해 이 시간 안에 응답이 없으면 저장본으로 연다
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const EXT_PRECACHE = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
@@ -21,7 +22,8 @@ function corsFetch(url) { return fetch(url, { mode: 'cors', credentials: 'omit' 
 
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {}),
+    // 앱 화면을 다 못 받으면 설치를 실패로 두고 다음에 다시 한다(옛 저장본을 지운 채 끊기는 일 방지)
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'reload' })))),
     caches.open(EXT_CACHE).then((cache) => Promise.all(EXT_PRECACHE.map((u) =>
       corsFetch(u).then((res) => { if (res && res.ok) return cache.put(u, res); }).catch(() => {})
     )))
@@ -72,16 +74,18 @@ self.addEventListener('fetch', (event) => {
     return;   // 그 밖의 외부 요청(백업 서버 등)은 그대로 통과
   }
 
-  // 같은 출처: 네트워크 우선, 실패 시 저장본. 오류 응답(404 등)은 저장하지 않는다.
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const resClone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match('./index.html')))
-  );
+  // 같은 출처: 네트워크 우선, 실패하거나 늦으면 저장본. 오류 응답(404 등)은 저장하지 않는다.
+  // 저장 이름은 주소 뒤 ?…를 뗀 것(새 버전 확인용 ?vc= 사본이 쌓이지 않게)
+  const key = url.origin + url.pathname;
+  const saved = () => caches.open(CACHE_NAME).then((c) => c.match(key)).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+  const net = fetch(req).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(key, copy)).catch(() => {}));
+    }
+    return res;
+  });
+  const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS)).then(saved).then((hit) => hit || net);
+  event.respondWith(Promise.race([net, slow]).catch(() => saved().then((hit) => hit || Response.error())));
+  event.waitUntil(net.catch(() => {}));
 });
